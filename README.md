@@ -1,111 +1,127 @@
 # tinylm
 
-A tiny language model from scratch, as a learning project.
+A language model built from scratch, one small lesson at a time: from counting letters to a small GPT (now at
+chapter 3). It learns from Wikipedia, on a MacBook, and the person building it is new to machine learning. If you are
+too, you can follow along.
 
-The goal is to understand how a foundation model works end to end, by building one bottom-up and training it on
-Wikipedia on a MacBook Pro. Understanding is the deliverable: a model that runs but isn't understood is a
-failure. No library comes in before its toy version has been built by hand.
+**Every lesson is a pull request, and its description is the lesson**: the idea in plain words, a walk through the
+code, what to run, and something to try.
 
-## The ladder
+![Left: the loss falls as the model trains. Right: what the model writes at the end](img/2.6-training.png)
 
-Each chapter is an issue under epic #1, and its lessons are the chapter's sub-issues: one language-model concept
-per lesson, each ending with something that runs.
+*Lesson 2.6: a small network learns to write. On the left, its loss (how surprised it is by real text) falls as it
+trains. On the right is what it writes: not sense yet, but the first bits of real words.*
 
-0. Counting: a character bigram of Simple English Wikipedia, sampling, loss (#2)
-1. Gradients: autograd by hand, a tiny net learns XOR (#3)
-2. A character MLP beats the bigram (#4)
-3. The transformer: a tiny character GPT (#5)
-4. Tokens: a BPE tokenizer, built by hand (#6)
-5. Real training: a GPT of 10-50M parameters, overnight on the Mac GPU (#7)
-6. Data: all of English Wikipedia, cleaned and deduplicated into token shards (#8)
-7. Evals (#9)
-8. Chat: a fine-tune (#10)
-9. Optional bonus: our own inference, on a microcontroller or in C on the Mac (#11)
+## Start here
+
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and
+everything else. On a Mac or Linux:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh    # installs uv; then open a new terminal
+```
+
+Get the code and run the first lesson:
+
+```sh
+git clone https://github.com/bjornhandersson/tinylm.git
+cd tinylm
+uv sync
+uv run tinylm/vocab.py
+```
+
+The first run downloads the text, Simple English Wikipedia, into `data/`: 157 MB, once. After that the script takes
+about 10 seconds.
+
+Now let the simplest model write something. Type a beginning, and it continues it (Ctrl-D quits):
+
+```sh
+uv run tools/complete.py
+```
+
+Then take the lessons in order, starting with [lesson 0.1](https://github.com/bjornhandersson/tinylm/pull/17):
+read the pull request, run its script, and try what it suggests.
+
+## The lessons
+
+A chapter links to its issue. A finished lesson links to its pull request, and one still to come links to its issue.
+
+To run a script, put `uv run` in front of it, in the repo's folder. The ones in `tools/` are for playing with:
+`neuron.py` and the `watch_` ones open a window. Most scripts finish within a minute. `mlp.py` and `overfit.py` train
+for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few minutes before their window opens.
+
+| Chapter and lessons | What it's about | Run it |
+|---|---|---|
+| **[Chapter 0: Counting](https://github.com/bjornhandersson/tinylm/issues/2)** | **The simplest language model: count which character follows which, then write with those counts.** | |
+| [0.1 Characters become numbers](https://github.com/bjornhandersson/tinylm/pull/17) | Give every character a number, because a model only does arithmetic. | `tinylm/vocab.py` |
+| [0.2 The bigram table](https://github.com/bjornhandersson/tinylm/pull/18) | Count which character comes after which. | `tinylm/bigram.py` |
+| [0.3 Probabilities and sampling](https://github.com/bjornhandersson/tinylm/pull/19) | Turn the counts into chances and roll dice: the first babble. | `lessons/ch0/sample.py`<br>`tools/complete.py` |
+| [0.4 Loss](https://github.com/bjornhandersson/tinylm/pull/20) | One number for how surprised the model is by real text. | `lessons/ch0/loss.py` |
+| **[Chapter 1: Gradients](https://github.com/bjornhandersson/tinylm/issues/3)** | **How a model learns: find which way to nudge each number, by hand, until a tiny network solves XOR.** | |
+| [1.1 The derivative by nudging](https://github.com/bjornhandersson/tinylm/pull/27) | Nudge a number and see which way is downhill. | `tinylm/derivative.py` |
+| [1.2 The computation graph](https://github.com/bjornhandersson/tinylm/pull/30) | Numbers that remember how they were made. | `tinylm/value.py` |
+| [1.3 Backpropagation](https://github.com/bjornhandersson/tinylm/pull/35) | Walk that graph backwards to get every slope in one pass. | `lessons/ch1/backprop.py`<br>`tools/grad.py` |
+| [1.4 Gradient descent](https://github.com/bjornhandersson/tinylm/pull/36) | Take many small steps downhill, and the loss falls. | `lessons/ch1/fit_line.py`<br>`tools/fit.py` |
+| [1.5 A neuron, a layer, a network](https://github.com/bjornhandersson/tinylm/pull/37) | A neuron is a weighted sum, squashed. Stack them. | `tinylm/nn.py`<br>`tools/neuron.py` |
+| [1.6 A tiny network learns XOR](https://github.com/bjornhandersson/tinylm/pull/40) | The whole learning loop, on a puzzle one neuron can't solve. | `lessons/ch1/xor.py`<br>`tools/watch_xor.py` |
+| **[Chapter 2: A neural language model](https://github.com/bjornhandersson/tinylm/issues/4)** | **A small network that looks 8 characters back and beats counting.** | |
+| [2.1 Look at your data, then clean it](https://github.com/bjornhandersson/tinylm/pull/48) | Take the leftover wiki tables out of the text. | `lessons/ch2/clean_text.py`<br>`tools/show_clean.py --random` |
+| [2.2 The bigram as a neural net](https://github.com/bjornhandersson/tinylm/pull/50) | Learn the counting table by gradient descent instead. | `lessons/ch2/bigram_nn.py`<br>`tools/watch_bigram.py` |
+| [2.3 Minibatches](https://github.com/bjornhandersson/tinylm/pull/51) | Learn from a small random sample at each step. | `lessons/ch2/minibatch.py`<br>`tools/watch_batches.py` |
+| [2.4 Train and validation](https://github.com/bjornhandersson/tinylm/pull/55) | Measure on text the model has never seen. | `lessons/ch2/validation.py`<br>`tools/watch_split.py` |
+| [2.5 Embeddings](https://github.com/bjornhandersson/tinylm/pull/56) | Each character becomes a few learned numbers. | `lessons/ch2/embedding.py`<br>`tools/watch_embedding.py` |
+| [2.6 An MLP over 8 characters](https://github.com/bjornhandersson/tinylm/pull/57) | More context, and the first model to beat the bigram. | `lessons/ch2/mlp.py`<br>`tools/watch_mlp.py` |
+| [2.7 Overfitting and the learning rate](https://github.com/bjornhandersson/tinylm/pull/58) | Why a big model memorizes a small text, and how lowering the learning rate helps. | `lessons/ch2/overfit.py`<br>`tools/watch_overfit.py` |
+| **[Chapter 3: The transformer](https://github.com/bjornhandersson/tinylm/issues/5)** | **The design behind GPT, at a tiny size (in progress).** | |
+| [3.1 Attention](https://github.com/bjornhandersson/tinylm/issues/59) | A weighted average of the past. |  |
+| [3.2 Queries, keys and values](https://github.com/bjornhandersson/tinylm/issues/60) | Weights that depend on the text. |  |
+| [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/issues/61) | Hide the future, and tell the model where each character is. |  |
+| [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/issues/62) | Several heads look for different things. |  |
+| [3.5 The block](https://github.com/bjornhandersson/tinylm/issues/63) | Residuals, layer norm and the MLP. |  |
+| [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/issues/64) | Put together, it should beat the MLP. |  |
+| **[Chapter 4: Tokens](https://github.com/bjornhandersson/tinylm/issues/6)** | **Read pieces of words instead of single characters.** | |
+| **[Chapter 5: Real training](https://github.com/bjornhandersson/tinylm/issues/7)** | **Train a GPT of 10-50 million parameters overnight on the Mac's GPU.** | |
+| **[Chapter 6: Data](https://github.com/bjornhandersson/tinylm/issues/8)** | **Clean all of English Wikipedia and remove its duplicates.** | |
+| **[Chapter 7: Evals](https://github.com/bjornhandersson/tinylm/issues/9)** | **Test whether a model really got better.** | |
+| **[Chapter 8: Chat](https://github.com/bjornhandersson/tinylm/issues/10)** | **Train the model further so it answers questions.** | |
+| **[Chapter 9: Our own inference (optional)](https://github.com/bjornhandersson/tinylm/issues/11)** | **Run the model with our own C code, on a microcontroller or the Mac.** | |
+
+The pull requests of chapters 0 and 1 were written before the files moved into folders, so their commands use old
+paths (`uv run vocab.py`). Use the ones in this table instead. The `plot_` scripts are now in `plots/`, and in Python,
+`from bigram import ...` is now `from tinylm.bigram import ...`.
 
 ## Scoreboard
 
-Every model so far, scored on the same thing: its loss, the average surprise per symbol on Simple English Wikipedia
-(lower is better; lesson 0.4). A lesson that adds a model adds its row here (chapter 1 has none: its XOR network is
-not a language model). Until lesson 2.4 every counted model's loss is measured on the very text it was counted from
-(hatched in the picture), which can flatter it; from lesson 2.4 on, a model is counted on 90% of the articles and
-measured on the 10% it never saw. For the bigram the two agree (2.527 against 2.526): it has too few numbers to
-memorize anything. Losses compare only on the same text: from lesson 2.1 on the text is cleaned, and on the
-cleaned text the chapter 0 bigram scores 2.556, not 2.566.
+The loss is how surprised a model is, on average, by the next character: lower is better. Knowing nothing scores 4.317,
+the same as guessing between all 75 characters. The best so far, 1.731, is like guessing between about 6. Every
+loss here is on articles the model never saw while learning.
 
-| Model | Chapter | Parameters | Loss (nats/symbol) | Measured on | After "The history of" |
-|---|---|---|---|---|---|
-| knows nothing (`uniform`) | 0 | 0 | 4.317 | any text: it learned nothing | `the history of—ge□ö}zé4]!` ¶ |
-| frequencies only (`frequencies`) | 0 | 75 | 3.223 | the text it was counted from | `the history ofla  ↵,scrv↵ p ceprat  hlst:4hlht coioyvirisitwes f\|eb i n\|e te sahe0i s1n9ons'knmor\|tcdv c18 p42 3wf` |
-| bigram (`bigram`) | 0 | 5,625 | 2.566 | the text it was counted from | `the history ofon eccous.↵ w g winie \|\|\| –78620 finthsereranges wong otthe s as \| -ialy (bis:4, hed gly gub wwhe94)` |
-| bigram on clean text (`bigram-clean`) | 2 | 5,625 | 2.527 | the cleaned text it was counted from | `the history ofon edusst↵↵ w f winie mocix"four finthras cinger bcag n she on d me. aly 3019:31896)↵↵↵y fub wy, (-b` |
-| bigram, learned (`bigram-nn`) | 2 | 5,625 | 2.528 | the cleaned text it learned from | `the history ofon edusst↵↵ w f winie mocix: mor finthras cinger bcag n she on d me. aly 3019éödioshelly fuy wy, (6)` |
-| bigram on unseen text | 2 | 5,625 | 2.526 | unseen articles (lesson 2.4) | like `bigram-clean`, counted on 90% of the articles |
-| bigram, 2-number embeddings | 2 | 375 | 2.726 | unseen articles | `the history ofon ecbodeyl y f wten alose'kolraictengy heranger bhe↵ tend an as mey asy 2012–) gislicly fy,` ¶ |
-| MLP, 8 characters back (`mlp`) | 2 | 32,025 | 1.878 | unseen articles | `the history of treckast, ever book and rwhich alledigtonderber 26 jeneruates stituted. 1968 – villary, ↵fwemwui, 1` |
-| MLP, 500 neurons, learning rate lowered (`mlp-big`) | 2 | 78,825 | 1.731 | unseen articles | `the history of treshofo.  gersysteans.↵↵:jring corrowing that aduil seope national aspecial").↵↵historicc- byuakly` |
+| Model | Parameters | Loss on unseen text | It continues "The history of" with |
+|---|---|---|---|
+| Knows nothing (0.4) | 0 | 4.317 | `—ge□ö}zé4]!` |
+| Bigram: 1 character back (2.4) | 5,625 | 2.526 | `on edusst↵↵ w f winie mocix"four fin` |
+| Bigram with 2-number embeddings (2.5) | 375 | 2.726 | `on ecbodeyl y f wten alose'kolraicte` |
+| MLP: 8 characters back (2.6) | 32,025 | 1.878 | ` treckast, ever book and rwhich alled` |
+| Bigger MLP, learning rate lowered at the end (2.7) | 78,825 | **1.731** | ` treshofo.  gersysteans.↵↵:jring corr` |
 
-Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram|bigram-clean|bigram-nn|mlp|mlp-big> --seed 0 --length 100 "The history of"`. ↵ is
-a new line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the
-numbers the model learned: one per symbol for frequencies, one per pair (75 × 75) for the bigram. The learned
-bigram's table is found by gradient descent from random numbers instead of by counting, and ends close to the clean
-bigram's (lesson 2.2): the same model, so the same colour in the picture. The 2-number embeddings (lesson 2.5) have
-375: 2 numbers for each character before, 2 for each character next, and one per next character for how common it
-is. Its sample is printed by `uv run lessons/ch2/embedding.py`, with the same prompt and seed. The MLP (lesson 2.6) has 32,025:
-10 numbers for each character, 80 × 200 + 200 for its hidden layer, and 200 × 75 + 75 for its scores. Its knobs are
-trained by `uv run lessons/ch2/mlp.py` and saved to `data/mlp.npz`, which `--model mlp` reads. Lesson 2.7's has 500
-hidden neurons instead of 200 (750 + 80 × 500 + 500 + 500 × 75 + 75): 78,825. It is trained with learning rate 1, then
-0.1 for the last fifth of its steps, by `uv run lessons/ch2/overfit.py`, and saved to `data/mlp-big.npz` for
-`--model mlp-big`.
+Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
+The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.
 
-![The scoreboard: every model's loss](img/scoreboard.png)
+When a lesson is merged, its row in the lessons table changes to link to its pull request and gets its scripts. If it
+adds a model, it also adds:
 
-To add a model: one line in `ROWS` in `tools/scoreboard.py`, `uv run tools/scoreboard.py`, and one row in the table
-above.
-
-## Running
-
-Needs [uv](https://docs.astral.sh/uv/).
-
-```sh
-uv sync
-uv run tools/complete.py    # type a beginning, and the model continues it
-uv run tools/grad.py        # type an expression, and get every slope by backprop and by nudging
-uv run tools/fit.py         # fit a line by gradient descent; try your own --lr, --steps, --points; --live to watch
-uv run tools/neuron.py      # one neuron's weights and bias on sliders: can it split the XOR corners?
-uv run tools/watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (one neuron), --hidden 2, --seed, --lr
-uv run tools/show_clean.py --random   # one article, with what the cleaning takes out marked; or give a title
-uv run tools/watch_bigram.py # watch the bigram's 5,625 knobs learn; try --lr 200, --rows "e x", --text your_file.txt
-uv run tools/watch_batches.py # batch sizes race to the same loss; try --batches "100 100000", --lr 10
-uv run tools/watch_split.py  # the gap between seen and unseen text closes as the text grows; try --seed 1
-uv run tools/watch_embedding.py # the 75 characters drift into groups as they learn 2 numbers each; try --seed 1
-uv run tools/watch_mlp.py     # the MLP learns: its loss drops below the bigram's, its text turns into word bits
-uv run tools/watch_overfit.py # too many knobs for 100,000 characters: the loss on its own text and on new text split
-uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
-```
+- a row here, with the first 36 characters the model writes:
+  `uv run tools/complete.py --seed 0 --length 36 --model <name> "The history of"`;
+- a row in `ROWS` in `tools/scoreboard.py`, and the chart redrawn with `uv run tools/scoreboard.py`.
 
 ## Where things are
 
-- `tinylm/`: the parts later lessons build on. They import only each other.
-- `lessons/chN/`: a lesson's own code, which nothing in `tinylm/` imports.
-- `tools/`: things to play with. `plots/`: the scripts that draw the lessons' pictures. Both may import anything.
-- `data/` holds downloads and generated files, and is never committed. `img/` holds the lessons' pictures.
+- `tinylm/`: the parts later lessons build on.
+- `lessons/chN/`: the code of one lesson, by chapter.
+- `tools/`: things to play with.
+- `plots/`: scripts that draw many of the lessons' pictures. The pictures are in `img/`.
+- `data/`: the downloaded text and trained models. Made on your machine, never committed.
 
-| Lesson | Code | Picture | To play with |
-|---|---|---|---|
-| 0.1 Characters become numbers | `tinylm/vocab.py` (and `tinylm/data.py`, the download) | | |
-| 0.2 The bigram table | `tinylm/bigram.py` | | |
-| 0.3 Probabilities and sampling | `lessons/ch0/sample.py` | | `tools/complete.py` |
-| 0.4 Loss | `lessons/ch0/loss.py` | `plots/plot_loss.py` | `tools/scoreboard.py` |
-| 1.1 The derivative by nudging | `tinylm/derivative.py` | `plots/plot_derivative.py` | |
-| 1.2 The computation graph | `tinylm/value.py` | `plots/plot_graph.py` | |
-| 1.3 Backpropagation | `lessons/ch1/backprop.py`, `tinylm/value.py` (`backward`) | `plots/plot_backprop.py` | `tools/grad.py` |
-| 1.4 Gradient descent | `lessons/ch1/fit_line.py` | `plots/plot_fit.py` | `tools/fit.py` |
-| 1.5 A neuron, a layer, a network | `tinylm/nn.py` | `plots/plot_nn.py` | `tools/neuron.py` |
-| 1.6 A tiny network learns XOR | `lessons/ch1/xor.py` | `plots/plot_xor.py` | `tools/watch_xor.py` |
-| 2.1 Look at your data, then clean it | `tinylm/clean.py`, `lessons/ch2/clean_text.py` | `plots/plot_clean.py` | `tools/show_clean.py` |
-| 2.2 The bigram as a neural net | `tinylm/neural_bigram.py`, `lessons/ch2/bigram_nn.py` | `plots/plot_bigram_nn.py` | `tools/watch_bigram.py` |
-| 2.3 Minibatches | `lessons/ch2/minibatch.py`, `tinylm/neural_bigram.py` (`train_batches`) | `plots/plot_minibatch.py` | `tools/watch_batches.py` |
-| 2.4 Train and validation | `tinylm/split.py`, `lessons/ch2/validation.py` | `tools/watch_split.py --png`, copied to `img/2.4-gap.png` | `tools/watch_split.py` |
-| 2.5 Embeddings | `lessons/ch2/embedding.py` | `tools/watch_embedding.py --png` (and `--png-step 0`), copied to `img/2.5-*.png` | `tools/watch_embedding.py` |
-| 2.6 An MLP over 8 characters | `tinylm/mlp.py`, `lessons/ch2/mlp.py`, `tools/complete.py` (`mlp`) | `tools/watch_mlp.py --steps 50000 --png` (and `--png-step 300`), copied to `img/2.6-*.png` | `tools/watch_mlp.py` |
-| 2.7 Overfitting and the learning rate | `lessons/ch2/overfit.py`, `tinylm/mlp.py` (`train`), `tools/complete.py` (`mlp-big`) | `tools/watch_overfit.py --png`, and with `--chars all --steps 50000 --lr 1 --lr-end 0.1 --png`, copied to `img/2.7-overfit.png` and `img/2.7-schedule.png` | `tools/watch_overfit.py` |
+## License
+
+[MIT](LICENSE), for the code. The Wikipedia text it downloads has its own license, CC BY-SA.
