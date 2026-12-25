@@ -92,7 +92,9 @@ paths (`uv run vocab.py`). Use the ones in this table instead. The `plot_` scrip
 
 The loss is how surprised a model is, on average, by the next character: lower is better. Knowing nothing scores 4.317,
 the same as guessing between all 75 characters. The best so far, 1.731, is like guessing between about 6. Every
-loss here is on articles the model never saw while learning.
+loss here is on articles the model never saw while learning. A model that reads a window of characters (from 3.3 on) is
+scored on windows that move so every character is scored once, each with at least 8 characters before it, as the
+8-character models had.
 
 | Model | Parameters | Loss on unseen text | It continues "The history of" with |
 |---|---|---|---|
@@ -103,6 +105,7 @@ loss here is on articles the model never saw while learning.
 | Bigger MLP, learning rate lowered at the end (2.7) | 78,825 | **1.731** | ` treshofo.  gersysteans.↵↵:jring corr` |
 | 8 characters averaged, weights by place (3.1) | 18,033 | 2.077 | ` tiaught 0.` |
 | Attention: queries, keys and values, plus place (3.2) | 19,713 | 2.075 | ` to butisum kemed to the lv.↵↵mancan` |
+| Attention with positions and a mask, 32 characters back (3.3) | 20,955 | 2.095 | ` ti by foul wellyent is six"↵clias t` |
 
 Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
 The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.
