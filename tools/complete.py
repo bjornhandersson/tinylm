@@ -58,18 +58,23 @@ def frequencies():
     return itos, stoi, lambda ids: N.sum(axis=0) / N.sum()
 
 
-def mlp():
-    # Lesson 2.6's MLP: reads the last 8 symbols. Trained by lessons/ch2/mlp.py, which saves it to data/mlp.npz.
-    if not mlp_model.SAVED.exists():
-        sys.exit("No trained MLP yet: run  uv run lessons/ch2/mlp.py  first (about 5 minutes).")
+def mlp(path=mlp_model.SAVED, lesson="lessons/ch2/mlp.py"):
+    # An MLP that reads the last 8 symbols, from the file its lesson saved: lesson 2.6's data/mlp.npz unless told.
+    if not path.exists():
+        sys.exit(f"No trained model in {path.name} yet: run  uv run {lesson}  first (about 4-5 minutes).")
     itos, stoi = load_vocab()
-    p = mlp_model.load()
+    p = mlp_model.load(path)
     return itos, stoi, lambda ids: mlp_model.next_probs(p, ids)
+
+
+def mlp_big():
+    # Lesson 2.7's MLP: the same, with 500 hidden neurons and the learning rate lowered at the end.
+    return mlp(mlp_model.SAVED_BIG, "lessons/ch2/overfit.py")
 
 
 # Each model: () -> (itos, stoi, next_probs). Later chapters add theirs here.
 MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "bigram-clean": bigram_clean,
-          "bigram-nn": bigram_nn, "mlp": mlp}
+          "bigram-nn": bigram_nn, "mlp": mlp, "mlp-big": mlp_big}
 
 
 def with_temperature(p, temperature):

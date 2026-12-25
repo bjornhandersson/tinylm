@@ -4,8 +4,8 @@
 # same on both, about 2.53. Its 5,625 numbers are learned from 195 million pairs, about 35,000 pairs for each
 # number on average: far too few numbers to memorize anything, so there's nothing for the seen text to flatter. Which
 # articles happen to land in the 10% moves the unseen loss up or down by more than that. The flattering shows when
-# there's little text for each number: part 3 shrinks the training text on purpose to show it. Bigger models
-# (lesson 2.7) have the same problem on all of the text.
+# there's little text for each number: part 3 shrinks the training text on purpose to show it. Lesson
+# 2.7 does the same to a much bigger model: it needs more text before the gap closes.
 import numpy as np
 
 from lessons.ch0.loss import loss

@@ -29,6 +29,7 @@ from tinylm.neural_bigram import softmax
 from tinylm.vocab import load_vocab
 
 SAVED = Path(__file__).parent.parent / "data" / "mlp.npz"
+SAVED_BIG = SAVED.with_name("mlp-big.npz")  # lesson 2.7's bigger model, trained with the gain lowered at the end
 PERIOD = load_vocab()[1]["."]  # what a short prompt is padded with, below
 
 
@@ -88,6 +89,7 @@ def loss_and_grads(p, X, Y):
 def train(stream, V, steps, context=8, d=10, hidden=200, batch=500, lr=0.3, seed=0):
     # Lesson 2.3's loop: at each step, a random batch of places in the stream, their contexts and next symbols, and
     # one nudge of every knob against its gradient. Yields (step, loss on that batch, knobs) before each step's nudge.
+    # lr is the learning rate: a number, the same at every step, or a function of the step (lesson 2.7's schedule).
     p = init(V, context, d, hidden, seed)
     rng = np.random.default_rng(seed)
     for step in range(steps + 1):
@@ -95,7 +97,8 @@ def train(stream, V, steps, context=8, d=10, hidden=200, batch=500, lr=0.3, seed
         loss, grads = loss_and_grads(p, contexts(stream, k, context), stream[k].astype(np.int64))
         yield step, loss, p
         if step < steps:
-            p = {name: value - lr * grads[name] for name, value in p.items()}
+            rate = lr(step) if callable(lr) else lr
+            p = {name: value - rate * grads[name] for name, value in p.items()}
 
 
 def loss_on(p, stream, positions=None, chunk=200_000):
@@ -155,6 +158,12 @@ if __name__ == "__main__":
     # A short prompt is padded (here with symbol 0: the tiny model has no '.') and still gives 5 probabilities
     # that add up to 1.
     assert abs(next_probs(p, [2], pad=0).sum() - 1) < 1e-9
+    # A learning rate that is a function of the step (lesson 2.7) is asked for the step being taken: 0.3 at step 0
+    # and 0 at step 1 must end where one step at 0.3 does.
+    text, tiny = np.arange(40) % 5, {"context": 3, "d": 2, "hidden": 4, "batch": 4}
+    *_, (_, _, once) = train(text, 5, 1, lr=0.3, **tiny)
+    *_, (_, _, scheduled) = train(text, 5, 2, lr=lambda step: 0.3 if step == 0 else 0.0, **tiny)
+    assert all((once[name] == scheduled[name]).all() for name in once)
     knobs = sum(v.size for v in p.values())
-    print(f"Every one of the tiny model's {knobs} knobs: the gradient by hand matches nudging. Contexts and padding"
-          " check out.")
+    print(f"Every one of the tiny model's {knobs} knobs: the gradient by hand matches nudging. Contexts, padding"
+          " and the learning rate's schedule check out.")
