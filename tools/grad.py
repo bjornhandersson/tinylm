@@ -1,15 +1,15 @@
 # Type an expression, and get every input's slope two ways: by backpropagation and by nudging (lesson 1.3).
-#   uv run grad.py "(a*b + c)*k" a=2 b=-3 c=10 k=-2     one expression, then exit
-#   uv run grad.py                                       interactive: an expression, then its values; Ctrl-D quits
+#   uv run tools/grad.py "(a*b + c)*k" a=2 b=-3 c=10 k=-2     one expression, then exit
+#   uv run tools/grad.py                                       interactive: an expression, then its values; Ctrl-D quits
 #   --draw also saves a picture of the graph, with every Value's grad, to data/grad.png.
 # +, -, * and tanh(...) so far, and plain numbers (3*a). A later lesson adds more operations.
 import argparse
 from pathlib import Path
 
-from backprop import compare
-from value import Value, order, show, wrap
+from lessons.ch1.backprop import compare
+from tinylm.value import Value, order, show, wrap
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent.parent / "data"
 
 
 def builder(expression):
@@ -71,7 +71,7 @@ def run(expression, assignments, draw):
         matplotlib.use("Agg")  # draw straight to a file, no window
         import matplotlib.pyplot as plt
 
-        from plot_graph import draw as draw_graph
+        from plots.plot_graph import draw as draw_graph
 
         DATA.mkdir(exist_ok=True)
         fig, ax = plt.subplots(figsize=(10, 5))

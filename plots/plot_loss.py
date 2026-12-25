@@ -7,12 +7,12 @@ matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 import numpy as np
 
-from bigram import load_counts
-from loss import loss
-from sample import probabilities
-from vocab import BOUNDARY, encode
+from tinylm.bigram import load_counts
+from lessons.ch0.loss import loss
+from lessons.ch0.sample import probabilities
+from tinylm.vocab import BOUNDARY, encode
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 
 
 def surprise_strip(P, stoi, itos):

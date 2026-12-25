@@ -12,9 +12,9 @@
 #   another symbol to predict, and the model is scored on whether it saw that coming, not on what □ replaced.
 import numpy as np
 
-from bigram import count_bigrams, load_counts
-from sample import probabilities
-from vocab import BOUNDARY, decode, encode
+from tinylm.bigram import count_bigrams, load_counts
+from lessons.ch0.sample import probabilities
+from tinylm.vocab import BOUNDARY, decode, encode
 
 
 def loss(P, N):

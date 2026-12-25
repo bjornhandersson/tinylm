@@ -8,11 +8,11 @@ matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 import numpy as np
 
-from neuron import draw_neuron
-from nn import MLP
-from plot_graph import draw
+from tools.neuron import draw_neuron
+from tinylm.nn import MLP
+from plots.plot_graph import draw
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 
 
 def neuron_picture():

@@ -6,8 +6,8 @@
 # How we pick from the distribution turns out to matter a lot.
 import numpy as np
 
-from bigram import load_counts
-from vocab import BOUNDARY, decode
+from tinylm.bigram import load_counts
+from tinylm.vocab import BOUNDARY, decode
 
 
 def probabilities(N):

@@ -27,7 +27,7 @@ if __name__ == "__main__":
     ax.set_ylim(0, max(losses) * 1.12)
     ax.set_title("tinylm scoreboard")
     fig.tight_layout()
-    img = Path(__file__).parent / "img"
+    img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)
     fig.savefig(img / "scoreboard.png", dpi=110)
     print("Wrote img/scoreboard.png")

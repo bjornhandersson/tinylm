@@ -10,9 +10,9 @@ import matplotlib
 matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 
-from value import Value, example, walk
+from tinylm.value import Value, example, walk
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 BOX_W, BOX_H = 1.1, 0.5  # the smallest box; boxes grow wider for longer labels (lesson 1.5)
 
 

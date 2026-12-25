@@ -6,10 +6,10 @@ import matplotlib
 matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 
-from backprop import build_L, build_shared
-from plot_graph import draw
+from lessons.ch1.backprop import build_L, build_shared
+from plots.plot_graph import draw
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 
 
 if __name__ == "__main__":

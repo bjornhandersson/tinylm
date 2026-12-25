@@ -1,7 +1,7 @@
 # Set one neuron's weights and bias with sliders, and see what it outputs over the input square (lesson 1.5).
-#   uv run neuron.py                         a window with sliders for w1, w2 and b; move them and watch the line
-#   uv run neuron.py --w 0.5 -0.8 --b 0.2    start from these values
-#   uv run neuron.py --save                  write data/neuron.png instead of opening a window
+#   uv run tools/neuron.py                         a window with sliders for w1, w2 and b; move them and watch the line
+#   uv run tools/neuron.py --w 0.5 -0.8 --b 0.2    start from these values
+#   uv run tools/neuron.py --save                  write data/neuron.png instead of opening a window
 # The four XOR corners are marked with what XOR wants there. Try to get all four right with one neuron.
 import argparse
 from pathlib import Path
@@ -9,9 +9,9 @@ from pathlib import Path
 import matplotlib
 import numpy as np
 
-from nn import XOR, neuron_out
+from tinylm.nn import XOR, neuron_out
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent.parent / "data"
 SPAN = 1.5  # the square shown: -1.5 .. 1.5 on both inputs
 
 
