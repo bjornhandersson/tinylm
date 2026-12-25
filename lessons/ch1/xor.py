@@ -131,7 +131,7 @@ if __name__ == "__main__":
     print("   - At (-1,-1) no hidden neuron is high. y is negative there because h2 and h3 are both low, and their")
     print("     big weights pull the sum down past h1's part and the bias.")
     print("   - h4's weight in y is near 0: y barely uses it. This network needed only three of its four hidden")
-    print("     neurons (try watch_xor.py --hidden 3).")
+    print("     neurons (try it: uv run tools/watch_xor.py --hidden 3).")
     for j in range(3):
         assert sum(h > 0 for h in H[j]) == 1  # each of h1, h2, h3 is high at exactly one corner
     assert [H[j].index(max(H[j])) for j in range(3)] == [3, 1, 2]  # h1 at (+1,+1), h2 at (-1,+1), h3 at (+1,-1)
