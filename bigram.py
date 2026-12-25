@@ -8,7 +8,7 @@
 import numpy as np
 
 from data import load_articles
-from vocab import BOUNDARY, decode, encode, load_vocab
+from vocab import BOUNDARY, SPECIALS, decode, encode, load_vocab
 
 
 def encode_corpus(articles, stoi):
@@ -16,11 +16,13 @@ def encode_corpus(articles, stoi):
     # ¶ article 1 ¶ article 2 ¶ ... ¶. So the pairs (¶, first character) teach how articles start, the pairs
     # (last character, ¶) how they end, and no pair ever runs straight from one article into the next.
     # Every symbol is a number from 0 to 74, so one byte each (uint8) is enough: 267 million symbols take
-    # 267 MB. Encoding article by article keeps the slow Python list of one article small.
-    parts = [np.array([BOUNDARY], dtype=np.uint8)]
+    # 267 MB. A byte holds at most 255, so a vocabulary bigger than 256 symbols needs two bytes (uint16).
+    # Encoding article by article keeps the slow Python list of one article small.
+    dtype = np.uint8 if len(stoi) + len(SPECIALS) <= 256 else np.uint16
+    parts = [np.array([BOUNDARY], dtype=dtype)]
     for article in articles:
-        parts.append(np.array(encode(article, stoi), dtype=np.uint8))
-        parts.append(np.array([BOUNDARY], dtype=np.uint8))
+        parts.append(np.array(encode(article, stoi), dtype=dtype))
+        parts.append(np.array([BOUNDARY], dtype=dtype))
     return np.concatenate(parts)
 
 
