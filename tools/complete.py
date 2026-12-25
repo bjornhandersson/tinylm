@@ -9,6 +9,7 @@ import numpy as np
 
 from tinylm.bigram import count_bigrams, encode_corpus, load_counts
 from tinylm.clean import load_clean_articles
+from tinylm.neural_bigram import pair_counts, softmax, train
 from lessons.ch0.sample import probabilities, sample_next
 from tinylm.vocab import BOUNDARY, decode, encode, load_vocab
 
@@ -33,6 +34,17 @@ def bigram_clean():
     return itos, stoi, lambda ids: P[ids[-1]]
 
 
+def bigram_nn():
+    # Lesson 2.2's bigram: close to bigram-clean's table, but found by gradient descent from random knobs instead of
+    # by counting. 10,000 steps at learning rate 50 take about half a second, after the counting of the pairs.
+    itos, stoi = load_vocab()
+    N = pair_counts(load_clean_articles(), stoi, len(itos))
+    for _, _, W in train(N, lr=50, steps=10_000):
+        pass  # keep only the last knobs: the trained ones
+    P = softmax(W)
+    return itos, stoi, lambda ids: P[ids[-1]]
+
+
 def uniform():
     # Knows nothing: every symbol equally likely, whatever came before (lesson 0.4's 4.317). No counts needed.
     itos, stoi = load_vocab()
@@ -46,7 +58,8 @@ def frequencies():
 
 
 # Each model: () -> (itos, stoi, next_probs). Later chapters add theirs here.
-MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "bigram-clean": bigram_clean}
+MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "bigram-clean": bigram_clean,
+          "bigram-nn": bigram_nn}
 
 
 def with_temperature(p, temperature):
@@ -75,7 +88,7 @@ def main():
     parser.add_argument("prompt", nargs="?", help="continue this once and exit (default: interactive)")
     parser.add_argument("--model", choices=MODELS, default="bigram")
     parser.add_argument("--seed", type=int, help="same seed, same continuations (default: different each run)")
-    parser.add_argument("--temperature", type=float, default=1.0, help="above 0; 1 is the model as counted")
+    parser.add_argument("--temperature", type=float, default=1.0, help="above 0; 1 is the model as it is")
     parser.add_argument("--length", type=int, default=200, help="at most this many characters (default 200)")
     args = parser.parse_args()
     if not 0 < args.temperature < float("inf"):
