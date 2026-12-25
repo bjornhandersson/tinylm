@@ -25,17 +25,20 @@ per lesson, each ending with something that runs.
 ## Scoreboard
 
 Every model so far, scored on the same thing: its loss, the average surprise per symbol on Simple English Wikipedia
-(lower is better; lesson 0.4). Each chapter's last lesson adds its model here (chapter 1 has none: its XOR network
-is not a language model). Chapter 0's losses are measured on the very text the counts came from, which flatters the
-counted ones; from chapter 2 on, models are also measured on text they have never seen.
+(lower is better; lesson 0.4). A lesson that adds a model adds its row here (chapter 1 has none: its XOR network is
+not a language model). Chapter 0's losses are measured on the very text the counts came from, which flatters the
+counted ones; from lesson 2.4 on, models are also measured on text they have never seen. Losses compare only on the
+same text: from lesson 2.1 on the text is cleaned, and on the cleaned text the chapter 0 bigram scores 2.556, not
+2.566.
 
 | Model | Chapter | Parameters | Loss (nats/symbol) | Measured on | After "The history of" |
 |---|---|---|---|---|---|
 | knows nothing (`uniform`) | 0 | 0 | 4.317 | the counted text | `the history of—ge□ö}zé4]!` ¶ |
 | frequencies only (`frequencies`) | 0 | 75 | 3.223 | the counted text | `the history ofla  ↵,scrv↵ p ceprat  hlst:4hlht coioyvirisitwes f\|eb i n\|e te sahe0i s1n9ons'knmor\|tcdv c18 p42 3wf` |
 | bigram (`bigram`) | 0 | 5,625 | 2.566 | the counted text | `the history ofon eccous.↵ w g winie \|\|\| –78620 finthsereranges wong otthe s as \| -ialy (bis:4, hed gly gub wwhe94)` |
+| bigram on clean text (`bigram-clean`) | 2 | 5,625 | 2.527 | the cleaned counted text | `the history ofon edusst↵↵ w f winie mocix"four finthras cinger bcag n she on d me. aly 3019:31896)↵↵↵y fub wy, (-b` |
 
-Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram> --seed 0 --length 100 "The history of"`. ↵ is
+Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram|bigram-clean> --seed 0 --length 100 "The history of"`. ↵ is
 a new line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the
 numbers the model learned: one per symbol for frequencies, one per pair (75 × 75) for the bigram.
 
@@ -55,6 +58,7 @@ uv run tools/grad.py        # type an expression, and get every slope by backpro
 uv run tools/fit.py         # fit a line by gradient descent; try your own --lr, --steps, --points; --live to watch
 uv run tools/neuron.py      # one neuron's weights and bias on sliders: can it split the XOR corners?
 uv run tools/watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (one neuron), --hidden 2, --seed, --lr
+uv run tools/show_clean.py --random   # one article, with what the cleaning takes out marked; or give a title
 uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
 ```
 
@@ -77,3 +81,4 @@ uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo
 | 1.4 Gradient descent | `lessons/ch1/fit_line.py` | `plots/plot_fit.py` | `tools/fit.py` |
 | 1.5 A neuron, a layer, a network | `tinylm/nn.py` | `plots/plot_nn.py` | `tools/neuron.py` |
 | 1.6 A tiny network learns XOR | `lessons/ch1/xor.py` | `plots/plot_xor.py` | `tools/watch_xor.py` |
+| 2.1 Look at your data, then clean it | `tinylm/clean.py`, `lessons/ch2/clean_text.py` | `plots/plot_clean.py` | `tools/show_clean.py` |
