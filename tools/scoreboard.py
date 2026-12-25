@@ -17,6 +17,7 @@ ROWS = [
     ("bigram, clean text", 2, 2.527, "the cleaned text it\nwas counted from", True),
     ("bigram, learned", 2, 2.528, "the cleaned text\nit learned from", True),
     ("bigram, unseen text", 2, 2.526, "unseen articles\n(lesson 2.4)", False),
+    ("bigram, 2-number\nembeddings", 2, 2.726, "unseen articles", False),
 ]
 # One model reached two ways gets one colour: the learned bigram's table is found by gradient descent
 # instead of by counting (lesson 2.2). Its 0.001 more is the loop not quite done, not a different model.
@@ -36,7 +37,8 @@ if __name__ == "__main__":
         ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.05, f"{loss:.3f}", ha="center")
     for bar, (model, _, loss, _, _) in zip(bars, ROWS):
         note = {"bigram, learned": "same model,\nfound by training",
-                "bigram, unseen text": "counted on 90%,\nthe honest test"}
+                "bigram, unseen text": "counted on 90%,\nthe honest test",
+                "bigram, 2-number\nembeddings": "worse on purpose:\npays off in 2.6"}
         if model in note:
             ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, note[model], ha="center", fontsize=8,
                     color="#b06000")
@@ -46,7 +48,7 @@ if __name__ == "__main__":
             fontweight="bold", color="tab:green")
     ax.set_ylabel("loss, nats per symbol (lower is better)")
     ax.set_ylim(0, max(losses) * 1.12)
-    ax.set_title("tinylm scoreboard: on articles it never saw, the bigram scores the same as on its own text")
+    ax.set_title("tinylm scoreboard: on articles it never saw, the bigram's 2.526 is the number to beat")
     fig.tight_layout()
     img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)
