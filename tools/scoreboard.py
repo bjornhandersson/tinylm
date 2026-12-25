@@ -7,36 +7,46 @@ import matplotlib
 matplotlib.use("Agg")  # draw straight to a file, no window
 import matplotlib.pyplot as plt
 
-# (model, chapter, loss in nats per symbol, the text the loss is measured on)
+# (model, chapter, loss in nats per symbol, the text the loss is measured on, measured on the text it learned from?)
+# Until lesson 2.4 every counted model's loss was measured on the very text it was counted from (hatched bars).
+# From 2.4 on, a model is measured on the validation articles it never saw (lesson 2.4's split).
 ROWS = [
-    ("knows nothing", 0, 4.317, "the counted text"),
-    ("frequencies only", 0, 3.223, "the counted text"),
-    ("bigram", 0, 2.566, "the counted text"),
-    ("bigram, clean text", 2, 2.527, "the cleaned\ncounted text"),
-    ("bigram, learned", 2, 2.528, "the cleaned\ncounted text"),
+    ("knows nothing", 0, 4.317, "any text:\nit learned nothing", False),
+    ("frequencies only", 0, 3.223, "the text it\nwas counted from", True),
+    ("bigram", 0, 2.566, "the text it\nwas counted from", True),
+    ("bigram, clean text", 2, 2.527, "the cleaned text it\nwas counted from", True),
+    ("bigram, learned", 2, 2.528, "the cleaned text\nit learned from", True),
+    ("bigram, unseen text", 2, 2.526, "unseen articles\n(lesson 2.4)", False),
 ]
 # One model reached two ways gets one colour: the learned bigram's table is found by gradient descent
 # instead of by counting (lesson 2.2). Its 0.001 more is the loop not quite done, not a different model.
-SAME = {"bigram, clean text": "#e08a1e", "bigram, learned": "#e08a1e"}
+# Lesson 2.4's row is that model again, counted on 90% of the articles and measured on the other 10%.
+SAME = {"bigram, clean text": "#e08a1e", "bigram, learned": "#e08a1e", "bigram, unseen text": "#e08a1e"}
 
 if __name__ == "__main__":
-    names = [f"{model}\n(chapter {chapter})" for model, chapter, _, _ in ROWS]
-    losses = [loss for _, _, loss, _ in ROWS]
-    fig, ax = plt.subplots(figsize=(max(6, 1.6 * len(ROWS)), 4.2))
-    bars = ax.bar(names, losses, color=[SAME.get(model, "#2f6db3") for model, _, _, _ in ROWS], width=0.6)
-    for bar, (_, _, loss, text) in zip(bars, ROWS):
-        x = bar.get_x() + bar.get_width() / 2
-        ax.text(x, loss + 0.05, f"{loss:.3f}", ha="center")
-        ax.text(x, 0.1, f"measured on\n{text}", ha="center", color="white", fontsize=8)
-    for bar, (model, _, loss, _) in zip(bars, ROWS):
-        if model == "bigram, learned":
-            ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, "same model,\nfound by training", ha="center",
-                    fontsize=8, color="#b06000")
+    names = [f"{model}\n(chapter {chapter})\n\nmeasured on\n{text}" for model, chapter, _, text, _ in ROWS]
+    losses = [loss for _, _, loss, _, _ in ROWS]
+    fig, ax = plt.subplots(figsize=(max(6, 1.8 * len(ROWS)), 5.2))
+    bars = ax.bar(names, losses, color=[SAME.get(model, "#2f6db3") for model, _, _, _, _ in ROWS], width=0.6,
+                  edgecolor="white")
+    for bar, row in zip(bars, ROWS):
+        if row[4]:
+            bar.set_hatch("//")
+    for bar, (_, _, loss, _, _) in zip(bars, ROWS):
+        ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.05, f"{loss:.3f}", ha="center")
+    for bar, (model, _, loss, _, _) in zip(bars, ROWS):
+        note = {"bigram, learned": "same model,\nfound by training",
+                "bigram, unseen text": "counted on 90%,\nthe honest test"}
+        if model in note:
+            ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, note[model], ha="center", fontsize=8,
+                    color="#b06000")
+    ax.text(0.98, 0.84, "hatched: measured on the text it learned from", transform=ax.transAxes, ha="right",
+            va="top", fontsize=9)
     ax.text(0.98, 0.95, "lower is better", transform=ax.transAxes, ha="right", va="top", fontsize=15,
             fontweight="bold", color="tab:green")
     ax.set_ylabel("loss, nats per symbol (lower is better)")
     ax.set_ylim(0, max(losses) * 1.12)
-    ax.set_title("tinylm scoreboard")
+    ax.set_title("tinylm scoreboard: on articles it never saw, the bigram scores the same as on its own text")
     fig.tight_layout()
     img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)
