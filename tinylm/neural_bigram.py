@@ -88,6 +88,29 @@ def train(N, lr, steps, W=None, seed=0):
             W = W - lr * grad  # a new array each step, so a W the caller kept is never changed under it
 
 
+def sample_batch(stream, batch, rng):
+    # A minibatch (lesson 2.3): 'batch' pairs picked at random positions of the encoded text. Position k gives the
+    # pair (stream[k], stream[k + 1]). Each pick is independent, like drawing with replacement: the same spot in the
+    # text can be picked twice in one batch. That's harmless: it's still a fair sample.
+    k = rng.integers(0, len(stream) - 1, batch)
+    return stream[k].astype(np.int64), stream[k + 1].astype(np.int64)
+
+
+def train_batches(stream, V, lr, steps, batch, W=None, seed=0):
+    # Lesson 1.4's loop again, but each step learns from a fresh random batch of pairs instead of the whole text:
+    # the batch's gradient is a noisy estimate of the full one, and it costs batch/217 million of the work.
+    # Yields (step, the batch's loss, W) before each nudge, and once more after the last. The batch loss is noisy
+    # too: to see how the model really does, measure it on the whole text (loss_and_grad with the counts).
+    # V is the vocabulary's size: the text alone can't tell, since some symbols may never occur in it.
+    W = random_knobs(V, seed) if W is None else W.copy()
+    rng = np.random.default_rng(seed)
+    for step in range(steps + 1):
+        loss, grad = loss_and_grad_pairs(W, *sample_batch(stream, batch, rng))
+        yield step, loss, W
+        if step < steps:
+            W = W - lr * grad
+
+
 def pair_counts(articles, stoi, V):
     # The pairs of any text, counted: a list of strings in (articles, files, lines of a log), a V × V table out.
     # Training only ever sees this table, so the same code learns from whatever text it is given.
@@ -146,4 +169,14 @@ if __name__ == "__main__":
     # And the grouped formula against every pair one by one.
     (pair_loss, pair_grad), (group_loss, group_grad) = check_grouped(W, stream)
     assert np.isclose(pair_loss, group_loss) and np.allclose(pair_grad, group_grad)
+    # Batches (lesson 2.3). Each sampled pair is a real pair: on a text that counts 0, 1, 2, ..., 99, whatever comes
+    # next is always one more.
+    xs, ys = sample_batch(np.arange(100, dtype=np.uint8), 1_000, np.random.default_rng(0))
+    assert (ys == xs + 1).all() and xs.dtype == np.int64 and xs.min() == 0 and xs.max() == 98
+    # And the batches the loop draws: 2,000 of them, 10 pairs each, averaged, come close to the full gradient.
+    rng = np.random.default_rng(1)
+    mean = np.mean([loss_and_grad_pairs(W, *sample_batch(stream, 10, rng))[1] for _ in range(2_000)], axis=0)
+    full = loss_and_grad(W, N)[1]
+    assert np.abs(mean - full).max() < 0.1 * np.abs(full).max()
     print("\nThe formula matches nudging on all 9 knobs, and the grouped gradient matches pair-by-pair.")
+    print("Batches hold real pairs, and many small random batches average out to the full gradient.")
