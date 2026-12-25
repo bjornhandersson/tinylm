@@ -7,9 +7,9 @@ matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 import numpy as np
 
-from derivative import f, slope
+from tinylm.derivative import f, slope
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 
 
 def slope_picture():

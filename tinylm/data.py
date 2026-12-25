@@ -9,7 +9,7 @@ URL = (
     "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/"
     "b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.simple/train-00000-of-00001.parquet"
 )
-PATH = Path(__file__).parent / "data" / "simplewiki.parquet"
+PATH = Path(__file__).parent.parent / "data" / "simplewiki.parquet"
 
 
 def load_articles():

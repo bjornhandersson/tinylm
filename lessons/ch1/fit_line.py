@@ -15,7 +15,7 @@
 # gradient. The analogy here is about the gain.)
 import math
 
-from value import Value
+from tinylm.value import Value
 
 # Five points, exactly on the line y = 2x + 1, so we know the answer the training should find: w = 2, b = 1.
 POINTS = [(-1.0, -1.0), (0.0, 1.0), (1.0, 3.0), (2.0, 5.0), (3.0, 7.0)]

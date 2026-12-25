@@ -8,8 +8,8 @@
 # The chain rule, in one line: if L moves 2 per nudge of g, and g moves 3 per nudge of e, then L moves 2 × 3 = 6
 # per nudge of e. Slopes multiply along a path. Backpropagation applies that from the result backwards, one
 # operation at a time, so each Value's slope is built from the slope of the Value it feeds.
-from derivative import slope
-from value import Value, example, show, walk
+from tinylm.derivative import slope
+from tinylm.value import Value, example, show, walk
 
 
 def build_L(a, b, c, k):

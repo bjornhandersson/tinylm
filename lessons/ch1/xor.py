@@ -9,7 +9,7 @@
 # Every step nudges all 17 knobs at once, each by its own amount. Not one knob, then the next: all of them.
 #
 # The inputs and answers are -1 and 1, as in lesson 1.5.
-from nn import MLP, XOR
+from tinylm.nn import MLP, XOR
 
 
 def loss(net):

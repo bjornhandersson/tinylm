@@ -35,13 +35,14 @@ counted ones; from chapter 2 on, models are also measured on text they have neve
 | frequencies only (`frequencies`) | 0 | 75 | 3.223 | the counted text | `the history ofla  ↵,scrv↵ p ceprat  hlst:4hlht coioyvirisitwes f\|eb i n\|e te sahe0i s1n9ons'knmor\|tcdv c18 p42 3wf` |
 | bigram (`bigram`) | 0 | 5,625 | 2.566 | the counted text | `the history ofon eccous.↵ w g winie \|\|\| –78620 finthsereranges wong otthe s as \| -ialy (bis:4, hed gly gub wwhe94)` |
 
-Samples: `uv run complete.py --model <uniform|frequencies|bigram> --seed 0 --length 100 "The history of"`. ↵ is a new
-line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the numbers the
-model learned: one per symbol for frequencies, one per pair (75 × 75) for the bigram.
+Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram> --seed 0 --length 100 "The history of"`. ↵ is
+a new line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the
+numbers the model learned: one per symbol for frequencies, one per pair (75 × 75) for the bigram.
 
 ![The scoreboard: every model's loss](img/scoreboard.png)
 
-To add a model: one line in `ROWS` in `scoreboard.py`, `uv run scoreboard.py`, and one row in the table above.
+To add a model: one line in `ROWS` in `tools/scoreboard.py`, `uv run tools/scoreboard.py`, and one row in the table
+above.
 
 ## Running
 
@@ -49,9 +50,30 @@ Needs [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
-uv run complete.py    # type a beginning, and the model continues it
-uv run grad.py        # type an expression, and get every slope by backprop and by nudging
-uv run fit.py         # fit a line by gradient descent; try your own --lr, --steps and --points; --live to watch it
-uv run neuron.py      # one neuron's weights and bias on sliders: can it split the XOR corners?
-uv run watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (one neuron), --hidden 2, --seed, --lr
+uv run tools/complete.py    # type a beginning, and the model continues it
+uv run tools/grad.py        # type an expression, and get every slope by backprop and by nudging
+uv run tools/fit.py         # fit a line by gradient descent; try your own --lr, --steps, --points; --live to watch
+uv run tools/neuron.py      # one neuron's weights and bias on sliders: can it split the XOR corners?
+uv run tools/watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (one neuron), --hidden 2, --seed, --lr
+uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
 ```
+
+## Where things are
+
+- `tinylm/`: the parts later lessons build on. They import only each other.
+- `lessons/chN/`: a lesson's own code, which nothing in `tinylm/` imports.
+- `tools/`: things to play with. `plots/`: the scripts that draw the lessons' pictures. Both may import anything.
+- `data/` holds downloads and generated files, and is never committed. `img/` holds the lessons' pictures.
+
+| Lesson | Code | Picture | To play with |
+|---|---|---|---|
+| 0.1 Characters become numbers | `tinylm/vocab.py` (and `tinylm/data.py`, the download) | | |
+| 0.2 The bigram table | `tinylm/bigram.py` | | |
+| 0.3 Probabilities and sampling | `lessons/ch0/sample.py` | | `tools/complete.py` |
+| 0.4 Loss | `lessons/ch0/loss.py` | `plots/plot_loss.py` | `tools/scoreboard.py` |
+| 1.1 The derivative by nudging | `tinylm/derivative.py` | `plots/plot_derivative.py` | |
+| 1.2 The computation graph | `tinylm/value.py` | `plots/plot_graph.py` | |
+| 1.3 Backpropagation | `lessons/ch1/backprop.py`, `tinylm/value.py` (`backward`) | `plots/plot_backprop.py` | `tools/grad.py` |
+| 1.4 Gradient descent | `lessons/ch1/fit_line.py` | `plots/plot_fit.py` | `tools/fit.py` |
+| 1.5 A neuron, a layer, a network | `tinylm/nn.py` | `plots/plot_nn.py` | `tools/neuron.py` |
+| 1.6 A tiny network learns XOR | `lessons/ch1/xor.py` | `plots/plot_xor.py` | `tools/watch_xor.py` |

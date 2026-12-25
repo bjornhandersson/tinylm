@@ -1,8 +1,8 @@
 # Fit a line by gradient descent, with your own learning rate, steps and points (lesson 1.4).
-#   uv run fit.py                                 lesson 1.4's points, learning rate 0.1, 50 steps
-#   uv run fit.py --lr 0.25 --steps 30            try your own gain: where does it start to overshoot?
-#   uv run fit.py --points "0,1 1,3 2,4 3,8"      your own points, as x,y pairs
-#   uv run fit.py --live --lr 0.28                watch it train, step by step, in a window
+#   uv run tools/fit.py                                 lesson 1.4's points, learning rate 0.1, 50 steps
+#   uv run tools/fit.py --lr 0.25 --steps 30            try your own gain: where does it start to overshoot?
+#   uv run tools/fit.py --points "0,1 1,3 2,4 3,8"      your own points, as x,y pairs
+#   uv run tools/fit.py --live --lr 0.28                watch it train, step by step, in a window
 # Prints the training table and saves the loss curve, the knobs over the steps and the fitted line to data/fit.png
 # (with --live, it shows them moving in a window instead).
 import argparse
@@ -11,9 +11,9 @@ from pathlib import Path
 
 import matplotlib
 
-from fit_line import POINTS, show_rows, train
+from lessons.ch1.fit_line import POINTS, show_rows, train
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent.parent / "data"
 
 
 def parse_points(text):

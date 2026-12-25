@@ -7,11 +7,11 @@ import matplotlib
 matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 
-from nn import MLP, XOR
-from watch_xor import draw_map
-from xor import LR, STEPS, right, train
+from tinylm.nn import MLP, XOR
+from tools.watch_xor import draw_map
+from lessons.ch1.xor import LR, STEPS, right, train
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 
 
 def training_picture(hist, hist_one):

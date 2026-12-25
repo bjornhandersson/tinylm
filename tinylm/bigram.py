@@ -7,8 +7,8 @@
 # cell counts how often that pair occurred. ("Bigram" means "two symbols in a row".)
 import numpy as np
 
-from data import load_articles
-from vocab import BOUNDARY, SPECIALS, decode, encode, load_vocab
+from tinylm.data import load_articles
+from tinylm.vocab import BOUNDARY, SPECIALS, decode, encode, load_vocab
 
 
 def encode_corpus(articles, stoi):

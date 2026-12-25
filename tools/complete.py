@@ -1,15 +1,15 @@
 # Type a beginning, and a model continues it by sampling, one symbol at a time.
-#   uv run complete.py                      interactive: type a line, get a continuation; Ctrl-D quits
-#   uv run complete.py "the cat"            one continuation, then exit
+#   uv run tools/complete.py                      interactive: type a line, get a continuation; Ctrl-D quits
+#   uv run tools/complete.py "the cat"            one continuation, then exit
 #   --seed 0 makes it repeatable; --temperature 0.5 makes it tamer, 2 wilder; --length caps the continuation.
 import argparse
 import sys
 
 import numpy as np
 
-from bigram import load_counts
-from sample import probabilities, sample_next
-from vocab import BOUNDARY, decode, encode, load_vocab
+from tinylm.bigram import load_counts
+from lessons.ch0.sample import probabilities, sample_next
+from tinylm.vocab import BOUNDARY, decode, encode, load_vocab
 
 
 def bigram():

@@ -8,9 +8,9 @@ matplotlib.use("Agg")  # draw straight to files, no window
 import matplotlib.pyplot as plt
 import numpy as np
 
-from fit_line import POINTS, train
+from lessons.ch1.fit_line import POINTS, train
 
-IMG = Path(__file__).parent / "img"
+IMG = Path(__file__).parent.parent / "img"
 RATES = [(0.01, "crawls", "tab:gray"), (0.1, "good", "tab:green"), (0.28, "overshoots", "tab:orange"),
          (0.32, "unstable", "tab:red")]
 

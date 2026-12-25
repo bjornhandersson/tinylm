@@ -10,8 +10,8 @@
 # its two ends, and inputs centred on 0 keep everything symmetric.
 import random
 
-from derivative import slope
-from value import Value, walk
+from tinylm.derivative import slope
+from tinylm.value import Value, walk
 
 
 class Neuron:

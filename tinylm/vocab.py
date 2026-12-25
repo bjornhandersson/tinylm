@@ -5,7 +5,7 @@
 # turns text into those integers; decoding turns integers back into text.
 from collections import Counter
 
-from data import load_articles
+from tinylm.data import load_articles
 
 # Two symbols that never come from the text itself. They get the first two integers.
 # BOUNDARY marks where one article ends and the next begins. It can't be '.', because real periods are

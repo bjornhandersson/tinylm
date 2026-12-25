@@ -1,9 +1,9 @@
 # Watch a network learn XOR, live (lesson 1.6).
-#   uv run watch_xor.py                      the 2-4-1 network of lesson 1.5, learning rate 0.1, 500 steps
-#   uv run watch_xor.py --hidden 0           just one neuron (3 knobs): watch it give up
-#   uv run watch_xor.py --hidden 2 --seed 2  two hidden neurons, another random start: does it get there?
-#   uv run watch_xor.py --lr 0.5             a bigger learning rate
-#   uv run watch_xor.py --save               write the last frame to data/xor.png instead of opening a window
+#   uv run tools/watch_xor.py                      the 2-4-1 network of lesson 1.5, learning rate 0.1, 500 steps
+#   uv run tools/watch_xor.py --hidden 0           just one neuron (3 knobs): watch it give up
+#   uv run tools/watch_xor.py --hidden 2 --seed 2  two hidden neurons, another random start: does it get there?
+#   uv run tools/watch_xor.py --lr 0.5             a bigger learning rate
+#   uv run tools/watch_xor.py --save               write the last frame to data/xor.png instead of opening a window
 # Three panels move as the knobs turn: the network's answer over the input square (with each hidden neuron's
 # line), its four answers over the steps, and the loss. The training itself is xor.py's train(); this only shows it.
 import argparse
@@ -12,10 +12,10 @@ from pathlib import Path
 import matplotlib
 import numpy as np
 
-from nn import MLP, XOR
-from xor import right, train
+from tinylm.nn import MLP, XOR
+from lessons.ch1.xor import right, train
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent.parent / "data"
 SPAN = 1.5  # the square shown: -1.5 .. 1.5 on both inputs, as in neuron.py
 GRID = np.linspace(-SPAN, SPAN, 121)
 X1, X2 = np.meshgrid(GRID, GRID)
