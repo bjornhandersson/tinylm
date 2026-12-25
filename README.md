@@ -26,18 +26,20 @@ per lesson, each ending with something that runs.
 
 Every model so far, scored on the same thing: its loss, the average surprise per symbol on Simple English Wikipedia
 (lower is better; lesson 0.4). A lesson that adds a model adds its row here (chapter 1 has none: its XOR network is
-not a language model). Chapter 0's losses are measured on the very text the counts came from, which flatters the
-counted ones; from lesson 2.4 on, models are also measured on text they have never seen. Losses compare only on the
-same text: from lesson 2.1 on the text is cleaned, and on the cleaned text the chapter 0 bigram scores 2.556, not
-2.566.
+not a language model). Until lesson 2.4 every counted model's loss is measured on the very text it was counted from
+(hatched in the picture), which can flatter it; from lesson 2.4 on, a model is counted on 90% of the articles and
+measured on the 10% it never saw. For the bigram the two agree (2.527 against 2.526): it has too few numbers to
+memorize anything. Losses compare only on the same text: from lesson 2.1 on the text is cleaned, and on the
+cleaned text the chapter 0 bigram scores 2.556, not 2.566.
 
 | Model | Chapter | Parameters | Loss (nats/symbol) | Measured on | After "The history of" |
 |---|---|---|---|---|---|
-| knows nothing (`uniform`) | 0 | 0 | 4.317 | the counted text | `the history of—ge□ö}zé4]!` ¶ |
-| frequencies only (`frequencies`) | 0 | 75 | 3.223 | the counted text | `the history ofla  ↵,scrv↵ p ceprat  hlst:4hlht coioyvirisitwes f\|eb i n\|e te sahe0i s1n9ons'knmor\|tcdv c18 p42 3wf` |
-| bigram (`bigram`) | 0 | 5,625 | 2.566 | the counted text | `the history ofon eccous.↵ w g winie \|\|\| –78620 finthsereranges wong otthe s as \| -ialy (bis:4, hed gly gub wwhe94)` |
-| bigram on clean text (`bigram-clean`) | 2 | 5,625 | 2.527 | the cleaned counted text | `the history ofon edusst↵↵ w f winie mocix"four finthras cinger bcag n she on d me. aly 3019:31896)↵↵↵y fub wy, (-b` |
-| bigram, learned (`bigram-nn`) | 2 | 5,625 | 2.528 | the cleaned counted text | `the history ofon edusst↵↵ w f winie mocix: mor finthras cinger bcag n she on d me. aly 3019éödioshelly fuy wy, (6)` |
+| knows nothing (`uniform`) | 0 | 0 | 4.317 | any text: it learned nothing | `the history of—ge□ö}zé4]!` ¶ |
+| frequencies only (`frequencies`) | 0 | 75 | 3.223 | the text it was counted from | `the history ofla  ↵,scrv↵ p ceprat  hlst:4hlht coioyvirisitwes f\|eb i n\|e te sahe0i s1n9ons'knmor\|tcdv c18 p42 3wf` |
+| bigram (`bigram`) | 0 | 5,625 | 2.566 | the text it was counted from | `the history ofon eccous.↵ w g winie \|\|\| –78620 finthsereranges wong otthe s as \| -ialy (bis:4, hed gly gub wwhe94)` |
+| bigram on clean text (`bigram-clean`) | 2 | 5,625 | 2.527 | the cleaned text it was counted from | `the history ofon edusst↵↵ w f winie mocix"four finthras cinger bcag n she on d me. aly 3019:31896)↵↵↵y fub wy, (-b` |
+| bigram, learned (`bigram-nn`) | 2 | 5,625 | 2.528 | the cleaned text it learned from | `the history ofon edusst↵↵ w f winie mocix: mor finthras cinger bcag n she on d me. aly 3019éödioshelly fuy wy, (6)` |
+| bigram on unseen text | 2 | 5,625 | 2.526 | unseen articles (lesson 2.4) | like `bigram-clean`, counted on 90% of the articles |
 
 Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram|bigram-clean|bigram-nn> --seed 0 --length 100 "The history of"`. ↵ is
 a new line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the
@@ -64,6 +66,7 @@ uv run tools/watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (o
 uv run tools/show_clean.py --random   # one article, with what the cleaning takes out marked; or give a title
 uv run tools/watch_bigram.py # watch the bigram's 5,625 knobs learn; try --lr 200, --rows "e x", --text your_file.txt
 uv run tools/watch_batches.py # batch sizes race to the same loss; try --batches "100 100000", --lr 10
+uv run tools/watch_split.py  # the gap between seen and unseen text closes as the text grows; try --seed 1
 uv run tools/train.py --text your_file.txt --save data/mine.npz # a fresh model from any text; --load to carry on
 uv run tools/complete.py --load data/mine.npz # talk to the model you trained
 uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
@@ -91,3 +94,4 @@ uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo
 | 2.1 Look at your data, then clean it | `tinylm/clean.py`, `lessons/ch2/clean_text.py` | `plots/plot_clean.py` | `tools/show_clean.py` |
 | 2.2 The bigram as a neural net | `tinylm/neural_bigram.py`, `lessons/ch2/bigram_nn.py` | `plots/plot_bigram_nn.py` | `tools/watch_bigram.py` |
 | 2.3 Minibatches | `lessons/ch2/minibatch.py`, `tinylm/neural_bigram.py` (`train_batches`) | `plots/plot_minibatch.py` | `tools/watch_batches.py` |
+| 2.4 Train and validation | `tinylm/split.py`, `lessons/ch2/validation.py` | `tools/watch_split.py --png`, copied to `img/2.4-gap.png` | `tools/watch_split.py` |
