@@ -107,7 +107,8 @@ if __name__ == "__main__":
             row += marks[(out > 0, abs(out) > 0.5)]
         print("   " + row)
     print("\n   XOR wants the same sign at (1, 1) and (-1, -1), and the other sign at (1, -1) and (-1, 1):")
-    print("   two opposite corners on one side of the line. Can one straight line do that? (neuron.py: try.)")
+    print("   two opposite corners on one side of the line. Can one straight line do that?")
+    print("   (Try it: uv run tools/neuron.py)")
 
     # 3. A layer and a network: 2 inputs, a layer of 4 neurons, 1 output neuron, the network lesson 1.6 will train.
     net = MLP([2, 4, 1])
