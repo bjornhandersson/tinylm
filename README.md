@@ -102,6 +102,7 @@ loss here is on articles the model never saw while learning.
 | MLP: 8 characters back (2.6) | 32,025 | 1.878 | ` treckast, ever book and rwhich alled` |
 | Bigger MLP, learning rate lowered at the end (2.7) | 78,825 | **1.731** | ` treshofo.  gersysteans.↵↵:jring corr` |
 | 8 characters averaged, weights by place (3.1) | 18,033 | 2.077 | ` tiaught 0.` |
+| Attention: queries, keys and values, plus place (3.2) | 19,713 | 2.075 | ` to butisum kemed to the lv.↵↵mancan` |
 
 Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
 The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.
