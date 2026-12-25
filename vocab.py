@@ -55,6 +55,7 @@ def make_stoi(itos):
 
 def encode(text, stoi):
     # Lowercase first, because the vocabulary is lowercase; anything not in it becomes UNK.
+    # Lowercasing can lengthen text: 'İ' becomes 'i' plus a combining dot, so it encodes as i□ (458 times).
     return [stoi.get(ch, UNK) for ch in text.lower()]
 
 
