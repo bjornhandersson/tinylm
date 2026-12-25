@@ -8,6 +8,9 @@
 # A plain Python number forgets: after e = a * b, e is just -6.0, with no trace of a or b. A Value is a number
 # that remembers its inputs and the operation that made it, so from the final result we can walk back to
 # every number it depends on.
+#
+# Lesson 1.3 adds the walk back: grad and backward in the class, SLOPES and order below walk, and wrap for plain
+# numbers. The lesson that uses them is backprop.py.
 
 
 class Value:
@@ -18,14 +21,40 @@ class Value:
         self.inputs = inputs
         self.op = op  # the operation that made it: "+", "×", or "" for a leaf
         self.label = label  # a name, only for printing and drawing
+        # Lesson 1.3: how much the final result moves per nudge of this Value (its slope, or gradient).
+        # 0 until backward() fills it in.
+        self.grad = 0.0
 
     def __add__(self, other):
         # self + other: compute the number as usual, and also record where it came from.
+        other = wrap(other)
         return Value(self.data + other.data, (self, other), "+")
 
     def __mul__(self, other):
         # self * other: the same, for ×.
+        other = wrap(other)
         return Value(self.data * other.data, (self, other), "×")
+
+    # 3 * a: Python first asks 3 to multiply by a, 3 doesn't know how, so Python asks a instead. These two make
+    # a plain number on the left work too.
+    def __radd__(self, other):
+        return wrap(other) + self
+
+    def __rmul__(self, other):
+        return wrap(other) * self
+
+    def backward(self):
+        # Lesson 1.3: fill in the grad of every Value this one depends on, in one walk backwards.
+        # The result moves 1 per nudge of itself, so its own grad is 1. Then, going from the result back towards
+        # the leaves, each Value hands its grad to its inputs, each multiplied by that input's local slope: how
+        # much this one operation moves per nudge of that input. That is the chain rule: slopes multiply along a
+        # path. With +=, an input used in several places collects a share from each of them.
+        # The order matters: a Value may hand on its grad only once every Value it feeds has handed it theirs.
+        self.grad = 1.0
+        for v in reversed(order(self)):
+            if v.inputs:
+                for x, local in zip(v.inputs, SLOPES[v.op](v)):
+                    x.grad += local * v.grad
 
     def __repr__(self):
         return f"Value({self.label}={self.data})"
@@ -52,13 +81,48 @@ def walk(root):
     return values, edges
 
 
-def show(v, indent=0):
+def wrap(x):
+    # A plain number typed into an expression, like the 3 in 3 * a, becomes a leaf Value named after itself.
+    return x if isinstance(x, Value) else Value(float(x), label=f"{x:g}")
+
+
+# Lesson 1.3: the local slopes. For each operation, how much its result moves per nudge of each input, the
+# other input held still. That is lesson 1.1's g = a·b + c again: a nudge of a sum passes straight through
+# (slope 1), and a nudge of one side of a product is multiplied by the other side.
+# Each rule takes the Value an operation made and returns one local slope per input, in the order of its inputs.
+SLOPES = {
+    "+": lambda v: (1.0, 1.0),
+    "×": lambda v: (v.inputs[1].data, v.inputs[0].data),
+}
+
+
+def order(root):
+    # Lesson 1.3: every Value the result depends on, each one listed after all of its inputs (a "topological
+    # order"). Read backwards, every Value comes before its inputs, which is the order backward() needs.
+    # It is not walk's order: walk lists a Value before its inputs, but a Value used in two places can be
+    # reached first by the short way round, and then it would come too early.
+    values, seen = [], set()
+
+    def visit(v):
+        if v in seen:
+            return
+        seen.add(v)
+        for x in v.inputs:
+            visit(x)
+        values.append(v)  # after its inputs: this one line is the whole difference from walk
+
+    visit(root)
+    return values
+
+
+def show(v, indent=0, grads=False):
     # Print the graph as an indented tree, from the result back to the numbers we typed in. Each Value is
-    # followed by what it was made from, one step further in.
+    # followed by what it was made from, one step further in. grads=True (lesson 1.3) adds each Value's grad.
     op = f"  (made by {v.op})" if v.op else ""
-    print("   " + "    " * indent + f"{v.label} = {v.data}{op}")
+    grad = f"  grad = {v.grad:g}" if grads else ""
+    print("   " + "    " * indent + f"{v.label} = {v.data}{op}{grad}")
     for x in v.inputs:
-        show(x, indent + 1)
+        show(x, indent + 1, grads)
 
 
 def example():

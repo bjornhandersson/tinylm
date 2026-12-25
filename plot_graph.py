@@ -53,14 +53,20 @@ def layout(root):
     return {v: (col.get(v, 0) * STEP, y[v]) for v in values}  # a lone leaf has no column yet: 0
 
 
-def draw(ax, root, title):
+def draw(ax, root, title, grads=False):
+    # grads=True (lesson 1.3) adds each Value's grad, in red, under its number, in a taller box.
     pos = layout(root)
     _, edges = walk(root)
+    box_h = BOX_H * 1.6 if grads else BOX_H
     for v, (x, y) in pos.items():
         leaf = not v.inputs
-        ax.add_patch(plt.Rectangle((x - BOX_W / 2, y - BOX_H / 2), BOX_W, BOX_H, lw=1.5, ec="black",
+        ax.add_patch(plt.Rectangle((x - BOX_W / 2, y - box_h / 2), BOX_W, box_h, lw=1.5, ec="black",
                                    fc="#dbe9f6" if leaf else "#fde7c8"))
-        ax.text(x, y, f"{v.label} = {v.data:g}", ha="center", va="center", fontsize=11)
+        if grads:
+            ax.text(x, y + 0.14, f"{v.label} = {v.data:g}", ha="center", va="center", fontsize=11)
+            ax.text(x, y - 0.17, f"grad {v.grad:g}", ha="center", va="center", fontsize=10, color="#c0392b")
+        else:
+            ax.text(x, y, f"{v.label} = {v.data:g}", ha="center", va="center", fontsize=11)
         if v.op:
             # The operation's circle, just left of its Value, with an arrow into the box.
             ox = x - BOX_W / 2 - 0.45
