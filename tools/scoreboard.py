@@ -20,6 +20,7 @@ ROWS = [
     ("bigram, 2-number\nembeddings", 2, 2.726, "unseen articles", False),
     ("MLP, 8 characters\nback", 2, 1.878, "unseen articles", False),
     ("MLP, 500 neurons,\ngain lowered", 2, 1.731, "unseen articles", False),
+    ("8 characters averaged,\nweights by place", 3, 2.077, "unseen articles", False),
 ]
 # One model reached two ways gets one colour: the learned bigram's table is found by gradient descent
 # instead of by counting (lesson 2.2). Its 0.001 more is the loop not quite done, not a different model.
@@ -29,6 +30,8 @@ SAME = {"bigram, clean text": "#e08a1e", "bigram, learned": "#e08a1e", "bigram, 
 SAME["MLP, 8 characters\nback"] = "#2ca02c"
 # Lesson 2.7's is the same kind of model, bigger and trained with the gain lowered at the end: a darker green.
 SAME["MLP, 500 neurons,\ngain lowered"] = "#1a6b1a"
+# Lesson 3.1's weighted average, the first step to attention: a colour of its own, purple.
+SAME["8 characters averaged,\nweights by place"] = "#7b3fa0"
 
 if __name__ == "__main__":
     names = [f"{model}\n(chapter {chapter})\n\nmeasured on\n{text}" for model, chapter, _, text, _ in ROWS]
@@ -46,7 +49,8 @@ if __name__ == "__main__":
                 "bigram, unseen text": "counted on 90%,\nthe honest test",
                 "bigram, 2-number\nembeddings": "worse on purpose:\npays off in 2.6",
                 "MLP, 8 characters\nback": "8 characters of\ncontext",
-                "MLP, 500 neurons,\ngain lowered": "learning rate\n1, then 0.1"}
+                "MLP, 500 neurons,\ngain lowered": "learning rate\n1, then 0.1",
+                "8 characters averaged,\nweights by place": "worse on purpose:\na learned filter,\nnot yet attention"}
         if model in note:
             ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, note[model], ha="center", fontsize=8,
                     color="#b06000")
@@ -56,8 +60,8 @@ if __name__ == "__main__":
             fontweight="bold", color="tab:green")
     ax.set_ylabel("loss, nats per symbol (lower is better)")
     ax.set_ylim(0, max(losses) * 1.12)
-    ax.set_title("tinylm scoreboard, end of Chapter 2: from 4.317 knowing nothing to 1.731 on unseen text, "
-                 "a bigger MLP with its gain lowered at the end")
+    ax.set_title("tinylm scoreboard, start of Chapter 3: a weighted average of the last 8 characters beats the "
+                 "bigram, not yet lesson 2.6's MLP over the same 8")
     fig.tight_layout()
     img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)

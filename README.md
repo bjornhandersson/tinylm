@@ -71,7 +71,7 @@ for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few mi
 | [2.6 An MLP over 8 characters](https://github.com/bjornhandersson/tinylm/pull/57) | More context, and the first model to beat the bigram. | `lessons/ch2/mlp.py`<br>`tools/watch_mlp.py` |
 | [2.7 Overfitting and the learning rate](https://github.com/bjornhandersson/tinylm/pull/58) | Why a big model memorizes a small text, and how lowering the learning rate helps. | `lessons/ch2/overfit.py`<br>`tools/watch_overfit.py` |
 | **[Chapter 3: The transformer](https://github.com/bjornhandersson/tinylm/issues/5)** | **The design behind GPT, at a tiny size (in progress).** | |
-| [3.1 Attention](https://github.com/bjornhandersson/tinylm/issues/59) | A weighted average of the past. |  |
+| [3.1 Attention](https://github.com/bjornhandersson/tinylm/pull/66) | A weighted average of the past. | `lessons/ch3/by_place.py`<br>`tools/watch_by_place.py` |
 | [3.2 Queries, keys and values](https://github.com/bjornhandersson/tinylm/issues/60) | Weights that depend on the text. |  |
 | [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/issues/61) | Hide the future, and tell the model where each character is. |  |
 | [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/issues/62) | Several heads look for different things. |  |
@@ -101,6 +101,7 @@ loss here is on articles the model never saw while learning.
 | Bigram with 2-number embeddings (2.5) | 375 | 2.726 | `on ecbodeyl y f wten alose'kolraicte` |
 | MLP: 8 characters back (2.6) | 32,025 | 1.878 | ` treckast, ever book and rwhich alled` |
 | Bigger MLP, learning rate lowered at the end (2.7) | 78,825 | **1.731** | ` treshofo.  gersysteans.↵↵:jring corr` |
+| 8 characters averaged, weights by place (3.1) | 18,033 | 2.077 | ` tiaught 0.` |
 
 Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
 The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.
