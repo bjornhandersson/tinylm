@@ -1,7 +1,6 @@
 # tinylm
 
-A language model built from scratch, one small lesson at a time: from counting letters to a small GPT (now at
-chapter 3). It learns from Wikipedia, on a MacBook.
+A language model built from scratch, one small lesson at a time: from counting letters to a small GPT. Training data from Wikipedia, trains on a standard laptop.
 
 **Every lesson is a pull request, and its description is the lesson**: the idea in plain words, a walk through the
 code, what to run, and something to try.
