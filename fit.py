@@ -2,15 +2,14 @@
 #   uv run fit.py                                 lesson 1.4's points, learning rate 0.1, 50 steps
 #   uv run fit.py --lr 0.25 --steps 30            try your own gain: where does it start to overshoot?
 #   uv run fit.py --points "0,1 1,3 2,4 3,8"      your own points, as x,y pairs
-# Prints the training table and saves the loss curve, the knobs over the steps and the fitted line to data/fit.png.
+#   uv run fit.py --live --lr 0.28                watch it train, step by step, in a window
+# Prints the training table and saves the loss curve, the knobs over the steps and the fitted line to data/fit.png
+# (with --live, it shows them moving in a window instead).
 import argparse
 import math
 from pathlib import Path
 
 import matplotlib
-
-matplotlib.use("Agg")  # draw straight to a file, no window
-import matplotlib.pyplot as plt
 
 from fit_line import POINTS, show_rows, train
 
@@ -27,6 +26,8 @@ def main():
     parser.add_argument("--lr", type=float, default=0.1, help="learning rate, the gain (default 0.1)")
     parser.add_argument("--steps", type=int, default=50, help="number of steps (default 50)")
     parser.add_argument("--points", help='x,y pairs, like "0,1 1,3 2,5" (default: lesson 1.4\'s, on y = 2x + 1)')
+    parser.add_argument("--live", action="store_true", help="animate the training in a window, step by step")
+    parser.add_argument("--pause", type=float, default=0.15, help="seconds per step with --live (default 0.15)")
     args = parser.parse_args()
     try:
         points = parse_points(args.points) if args.points else POINTS
@@ -61,6 +62,18 @@ def main():
     line = f"y = {w:.4g}·x {'+' if b >= 0 else '-'} {abs(b):.4g}"
     print(f"\nline: {line},  loss {L:.4g}")
 
+    if args.live:
+        import matplotlib.pyplot as plt  # the default backend: a real window
+
+        # Keep the animation in a variable while the window is open: if nothing holds on to it, Python throws it
+        # away and nothing moves.
+        animation = live(history, points, args.lr, args.pause)
+        plt.show()  # plays the steps once and stops on the last one; returns when you close the window
+        return
+
+    matplotlib.use("Agg")  # draw straight to a file, no window
+    import matplotlib.pyplot as plt
+
     DATA.mkdir(exist_ok=True)
     fig, (left, middle, right) = plt.subplots(1, 3, figsize=(15, 4.2))
     left.plot([row[0] for row in history], [row[5] for row in history], color="tab:blue")
@@ -90,6 +103,71 @@ def main():
     fig.tight_layout()
     fig.savefig(DATA / "fit.png", dpi=120)
     print(f"wrote {DATA / 'fit.png'}")
+
+
+def live(history, points, lr, pause):
+    # The training replayed as an animation, one frame per step: the line swinging into place, the knobs' step
+    # response growing, and the loss curve. The steps were already computed by train(); this only shows them,
+    # one at a time, so you can watch what the tables say: 0.1 walks in, 0.28 overshoots back and forth and
+    # settles, 0.32 flies off.
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FuncAnimation
+
+    steps = [row[0] for row in history]
+    ws, bs, losses = [row[1] for row in history], [row[2] for row in history], [row[5] for row in history]
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(15, 4.6))
+
+    # Left: the points, and the line of the current step. The axes stay put, so a line that runs away leaves.
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    left.scatter(xs, ys, color="black", zorder=3)
+    pad_x, pad_y = 0.2 * (max(xs) - min(xs)) + 0.5, 0.3 * (max(ys) - min(ys)) + 1
+    left.set_xlim(min(xs) - pad_x, max(xs) + pad_x)
+    left.set_ylim(min(ys) - pad_y, max(ys) + pad_y)
+    left.set_xlabel("x")
+    left.set_ylabel("y")
+    left.grid(alpha=0.3)
+    (fit,) = left.plot([], [], color="tab:red", lw=2)
+    ends = [min(xs) - pad_x, max(xs) + pad_x]
+
+    # Middle: the knobs, step by step. If the run blows up, the axes keep the first few steps' range, so you see
+    # the knobs leave it rather than everything squashed flat.
+    middle.set_xlim(0, max(steps[-1], 1))
+    blew_up = losses[-1] > 1.01 * min(losses)
+    shown = ws[:4] + bs[:4] if blew_up else ws + bs
+    span = max(shown) - min(shown) or 1
+    middle.set_ylim(min(shown) - 0.3 * span, max(shown) + 0.3 * span)
+    middle.set_xlabel("step")
+    middle.set_title("the knobs, step by step")
+    middle.grid(alpha=0.3)
+    (w_curve,) = middle.plot([], [], color="tab:green", marker=".", label="w")
+    (b_curve,) = middle.plot([], [], color="tab:orange", marker=".", label="b")
+    middle.legend(loc="upper right")
+
+    # Right: the loss, on a log scale (if it never hits exactly 0), with room for the whole run.
+    right.set_xlim(0, max(steps[-1], 1))
+    if min(losses) > 0:
+        right.set_yscale("log")
+        right.set_ylim(min(losses) / 2, max(losses) * 2)
+    else:
+        right.set_ylim(0, max(losses) * 1.1 or 1)
+    right.set_xlabel("step")
+    right.set_title("the loss")
+    right.grid(alpha=0.3)
+    (loss_curve,) = right.plot([], [], color="tab:blue", marker=".")
+
+    def frame(i):
+        # Draw step i: the line with this step's knobs, and both curves up to this step.
+        w, b = ws[i], bs[i]
+        fit.set_data(ends, [w * x + b for x in ends])
+        w_curve.set_data(steps[: i + 1], ws[: i + 1])
+        b_curve.set_data(steps[: i + 1], bs[: i + 1])
+        loss_curve.set_data(steps[: i + 1], losses[: i + 1])
+        fig.suptitle(f"learning rate {lr:g}    step {steps[i]}    w = {w:.3f}    b = {b:.3f}    loss = {losses[i]:.4g}")
+        return fit, w_curve, b_curve, loss_curve
+
+    frame(0)  # draw step 0 first, title included, so the layout below leaves room for the title
+    fig.tight_layout()
+    return FuncAnimation(fig, frame, frames=len(history), interval=pause * 1000, repeat=False)
 
 
 if __name__ == "__main__":
