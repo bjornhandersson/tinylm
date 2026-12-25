@@ -10,6 +10,9 @@ import matplotlib.pyplot as plt
 # (model, chapter, loss in nats per symbol, the text the loss is measured on, measured on the text it learned from?)
 # Until lesson 2.4 every counted model's loss was measured on the very text it was counted from (hatched bars).
 # From 2.4 on, a model is measured on the validation articles it never saw (lesson 2.4's split).
+# From 3.3 on, a model that reads a window of T characters is scored on windows that move T - 7 at a time, scoring
+# places 8 to T: every unseen character is scored once, each with at least 8 characters before it, never less than
+# the 8-character models had (lessons/ch3/causal.py's scoreboard_loss). 3.6's "beats 1.731" is measured this way.
 ROWS = [
     ("knows nothing", 0, 4.317, "any text:\nit learned nothing", False),
     ("frequencies only", 0, 3.223, "the text it\nwas counted from", True),
@@ -22,6 +25,7 @@ ROWS = [
     ("MLP, 500 neurons,\ngain lowered", 2, 1.731, "unseen articles", False),
     ("8 characters averaged,\nweights by place", 3, 2.077, "unseen articles", False),
     ("attention: queries,\nkeys, values, + place", 3, 2.075, "unseen articles", False),
+    ("attention, masked,\npositions, 32 back", 3, 2.095, "unseen articles", False),
 ]
 # One model reached two ways gets one colour: the learned bigram's table is found by gradient descent
 # instead of by counting (lesson 2.2). Its 0.001 more is the loop not quite done, not a different model.
@@ -35,6 +39,8 @@ SAME["MLP, 500 neurons,\ngain lowered"] = "#1a6b1a"
 SAME["8 characters averaged,\nweights by place"] = "#7b3fa0"
 # Lesson 3.2's attention is the same blend with its weights worked out from the text: a darker purple.
 SAME["attention: queries,\nkeys, values, + place"] = "#4b1f6b"
+# Lesson 3.3's adds positions and the mask, and reads 32 characters: darker still.
+SAME["attention, masked,\npositions, 32 back"] = "#2e1a47"
 
 if __name__ == "__main__":
     names = [f"{model}\n(chapter {chapter})\n\nmeasured on\n{text}" for model, chapter, _, text, _ in ROWS]
@@ -54,7 +60,8 @@ if __name__ == "__main__":
                 "MLP, 8 characters\nback": "8 characters of\ncontext",
                 "MLP, 500 neurons,\ngain lowered": "learning rate\n1, then 0.1",
                 "8 characters averaged,\nweights by place": "worse on purpose:\na learned filter,\nnot yet attention",
-                "attention: queries,\nkeys, values, + place": "weights from\nthe text: almost\nno gain yet"}
+                "attention: queries,\nkeys, values, + place": "weights from\nthe text: almost\nno gain yet",
+                "attention, masked,\npositions, 32 back": "reads 32, gains\nlittle past 4"}
         if model in note:
             ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, note[model], ha="center", fontsize=8,
                     color="#b06000")
@@ -64,8 +71,8 @@ if __name__ == "__main__":
             fontweight="bold", color="tab:green")
     ax.set_ylabel("loss, nats per symbol (lower is better)")
     ax.set_ylim(0, max(losses) * 1.12)
-    ax.set_title("tinylm scoreboard, Chapter 3: attention's weights now come from the text, but on 8 characters "
-                 "that gains almost nothing over fixed ones")
+    ax.set_title("tinylm scoreboard, Chapter 3: attention with positions and a mask reads 32 characters but gains "
+                 "little past 4, and lands at 2.095")
     fig.tight_layout()
     img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)
