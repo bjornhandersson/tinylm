@@ -25,9 +25,9 @@ per lesson, each ending with something that runs.
 ## Scoreboard
 
 Every model so far, scored on the same thing: its loss, the average surprise per symbol on Simple English Wikipedia
-(lower is better; lesson 0.4). Each chapter's last lesson adds its model here. Chapter 0's losses are measured on the
-very text the counts came from, which flatters the counted ones; from chapter 2 on, models are also measured on text
-they have never seen.
+(lower is better; lesson 0.4). Each chapter's last lesson adds its model here (chapter 1 has none: its XOR network
+is not a language model). Chapter 0's losses are measured on the very text the counts came from, which flatters the
+counted ones; from chapter 2 on, models are also measured on text they have never seen.
 
 | Model | Chapter | Parameters | Loss (nats/symbol) | Measured on | After "The history of" |
 |---|---|---|---|---|---|
@@ -53,4 +53,5 @@ uv run complete.py    # type a beginning, and the model continues it
 uv run grad.py        # type an expression, and get every slope by backprop and by nudging
 uv run fit.py         # fit a line by gradient descent; try your own --lr, --steps and --points; --live to watch it
 uv run neuron.py      # one neuron's weights and bias on sliders: can it split the XOR corners?
+uv run watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (one neuron), --hidden 2, --seed, --lr
 ```
