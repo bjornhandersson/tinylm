@@ -23,15 +23,23 @@ def surprise_strip(P, stoi, itos):
     surprise = [-np.log(P[a, b]) for a, b in zip(ids, ids[1:])]
     labels = ["␣" if itos[i] == " " else itos[i] for i in ids[1:]]
 
-    fig, ax = plt.subplots(figsize=(18, 3.6))
-    colors = plt.cm.viridis(np.array(surprise) / max(surprise))
-    ax.bar(range(len(surprise)), surprise, color=colors, width=0.85)
-    ax.set_xticks(range(len(labels)), labels, fontsize=9, family="monospace")
-    ax.set_xlim(-0.7, len(labels) - 0.3)
-    ax.set_ylabel("surprise, −log p")
-    ax.axhline(np.mean(surprise), color="gray", linestyle="--", linewidth=1)
-    ax.set_title("How surprised the bigram is by each next character (␣ is a space; "
-                 f"dashed line: the average, {np.mean(surprise):.2f})")
+    # Two rows, split at the space nearest the middle, so the letters stay readable at the width of a PR page.
+    split = text.rfind(" ", 0, len(text) // 2 + 1) + 1
+    mean, top = np.mean(surprise), max(surprise)
+    fig, axes = plt.subplots(2, 1, figsize=(11, 5.2))
+    for ax, part in zip(axes, (slice(0, split), slice(split, None))):
+        s, lab = surprise[part], labels[part]
+        ax.bar(range(len(s)), s, color=plt.cm.viridis(np.array(s) / top), width=0.85)
+        ax.set_xticks(range(len(lab)), lab, fontsize=11, family="monospace")
+        ax.set_xlim(-0.7, split - 0.3)
+        ax.set_ylim(0, top * 1.12)
+        ax.set_ylabel("surprise, −log p")
+        ax.axhline(mean, color="gray", linestyle="--", linewidth=1)
+        for x, value in enumerate(s):
+            if value < 0.3:  # too low to see: write the number
+                ax.text(x, value + 0.15, f"{value:.2f}", ha="center", fontsize=8)
+    axes[0].set_title(f"How surprised the bigram is by each next character (␣ is a space; dashed line: the "
+                      f"average, {mean:.2f})")
     fig.tight_layout()
     fig.savefig(IMG / "0.4-surprise-per-character.png", dpi=110)
 
@@ -40,7 +48,7 @@ def three_losses(P, N):
     # The three models of the lesson, scored on all of Simple English Wikipedia.
     V = len(N)
     common = np.tile(N.sum(axis=0) / N.sum(), (V, 1))
-    names = ["knows nothing\n(every symbol 1/75)", "knows only how common\neach symbol is",
+    names = [f"knows nothing\n(every symbol 1/{V})", "knows only how common\neach symbol is",
              "bigram\n(one symbol of memory)"]
     losses = [np.log(V), loss(common, N), loss(P, N)]
 
@@ -51,7 +59,7 @@ def three_losses(P, N):
         ax.text(bar.get_x() + bar.get_width() / 2, value / 2, f"as unsure as\nchoosing among\n{np.exp(value):.0f}",
                 ha="center", va="center", color="white", fontweight="bold")
     ax.set_ylabel("loss: average surprise per symbol (nats)")
-    ax.set_ylim(0, 4.9)
+    ax.set_ylim(0, max(losses) * 1.13)
     ax.set_title("Lower is better: what counting bought")
     fig.tight_layout()
     fig.savefig(IMG / "0.4-three-losses.png", dpi=110)
@@ -62,10 +70,11 @@ def surprise_curve(P, stoi):
     p = np.linspace(0.005, 1, 400)
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     ax.plot(p, -np.log(p), color="#2f6db3")
-    for prob, label, offset in ((1, "p = 1: no surprise", (-110, 24)), (0.5, "p = 0.5: 0.69", (10, 8)),
-                                (0.01, "p = 0.01: 4.6", (14, 4))):
+    for prob, label, offset in ((1, "p = 1: no surprise", (-60, 40)), (0.5, "p = 0.5: 0.69", (10, 8)),
+                                (0.1, "p = 0.1: 2.3", (12, 4))):
         ax.plot(prob, -np.log(prob), "o", color="black")
-        ax.annotate(label, (prob, -np.log(prob)), xytext=offset, textcoords="offset points")
+        ax.annotate(label, (prob, -np.log(prob)), xytext=offset, textcoords="offset points",
+                    arrowprops={"arrowstyle": "-", "color": "gray"})
     # Three real pairs from "the cat sat.", as the bigram scored them.
     for pair, offset in (("he", (-20, -28)), (" c", (12, -4)), ("t.", (14, -22))):
         prob = P[stoi[pair[0]], stoi[pair[1]]]
