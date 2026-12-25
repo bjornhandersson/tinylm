@@ -48,9 +48,10 @@ def sample_next(p, rng):
 
 def babble(P, rng, max_len=5000):
     # Start at an article boundary and sample until the next one: one made-up "article". max_len is only
-    # a safety stop. On average the chain finds its way back to ¶ after about 1,100 characters, as long as an
-    # average real article: ¶ was one symbol in every ~1,107 of the text, and the chain visits each character
-    # about as often as the text did. The spread is wide: half end before about 750, a few run past 2,600.
+    # a safety stop, though it does cut about one babble in a hundred. On average the chain finds its way back to
+    # ¶ after about 1,100 characters, as long as an average real article: ¶ was one symbol in every ~1,107 of the
+    # text, and the chain visits each character about as often as the text did. The spread is wide: half end
+    # before about 750, and about one in ten runs past 2,600.
     i, out = BOUNDARY, []
     while len(out) < max_len:
         i = sample_next(P[i], rng)
