@@ -28,4 +28,5 @@ Needs [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
+uv run complete.py    # type a beginning, and the model continues it
 ```
