@@ -1,8 +1,8 @@
 # Pictures for lesson 1.2: writes img/1.2-graph.png. Drawing only; the lesson itself is value.py.
 #
-# Drawn by hand with matplotlib: a box per Value (its name and number), and a small circle for the operation
-# that made it. The circle is part of the Value it points into (its op); it gets its own shape only to make
-# the picture easier to read.
+# Drawn by hand with matplotlib: a box per Value (its name and number, or just the number), and a small circle
+# for the operation that made it. The circle is part of the Value it points into (its op); it gets its own shape
+# only to make the picture easier to read.
 from pathlib import Path
 
 import matplotlib
@@ -13,11 +13,15 @@ import matplotlib.pyplot as plt
 from value import Value, example, walk
 
 IMG = Path(__file__).parent / "img"
-STEP = 2.4  # horizontal distance between columns
-BOX_W, BOX_H = 1.1, 0.5
+BOX_W, BOX_H = 1.1, 0.5  # the smallest box; boxes grow wider for longer labels (lesson 1.5)
 
 
-def layout(root):
+def text(v):
+    # What a box says: its name and number, or just the number for a step in between that has no name.
+    return f"{v.label} = {v.data:.3g}" if v.label else f"{v.data:.3g}"
+
+
+def layout(root, step=2.4):
     # Where each Value goes. Columns: a computed Value one column right of its rightmost input, and a leaf
     # (a number we typed in) one column left of the leftmost operation that uses it. Rows: the leaves one per row,
     # and every other Value halfway between the Values it was made from.
@@ -50,29 +54,46 @@ def layout(root):
             next_row[0] += 1
 
     place(root)
-    return {v: (col.get(v, 0) * STEP, y[v]) for v in values}  # a lone leaf has no column yet: 0
+    # Lesson 1.5: in a bigger graph two Values can land on the same spot (the halfway rule gives them the same
+    # row). Within each column, from the top down, push each box at least one row below the one above it.
+    columns = {}
+    for v in values:
+        columns.setdefault(col.get(v, 0), []).append(v)  # a lone leaf has no column yet: 0
+    for members in columns.values():
+        members.sort(key=lambda v: -y[v])
+        for above, below in zip(members, members[1:]):
+            y[below] = min(y[below], y[above] - 1)
+    return {v: (col.get(v, 0) * step, y[v]) for v in values}
 
 
 def draw(ax, root, title, grads=False):
     # grads=True (lesson 1.3) adds each Value's grad, in red, under its number, in a taller box.
-    pos = layout(root)
     _, edges = walk(root)
+    # Lesson 1.5: boxes as wide as the longest label needs, and columns far enough apart for them.
+    labels = [text(v) for v, _ in edges] + [text(root)]
+    if grads:
+        labels += [f"grad {v.grad:.3g}" for v, _ in edges]
+    box_w = max([BOX_W] + [0.125 * len(t) for t in labels])
+    pos = layout(root, step=box_w + 1.3)
     box_h = BOX_H * 1.6 if grads else BOX_H
+    radius = {}
     for v, (x, y) in pos.items():
         leaf = not v.inputs
-        ax.add_patch(plt.Rectangle((x - BOX_W / 2, y - box_h / 2), BOX_W, box_h, lw=1.5, ec="black",
+        ax.add_patch(plt.Rectangle((x - box_w / 2, y - box_h / 2), box_w, box_h, lw=1.5, ec="black",
                                    fc="#dbe9f6" if leaf else "#fde7c8"))
         if grads:
-            ax.text(x, y + 0.14, f"{v.label} = {v.data:g}", ha="center", va="center", fontsize=11)
-            ax.text(x, y - 0.17, f"grad {v.grad:g}", ha="center", va="center", fontsize=10, color="#c0392b")
+            ax.text(x, y + 0.14, text(v), ha="center", va="center", fontsize=11)
+            ax.text(x, y - 0.17, f"grad {v.grad:.3g}", ha="center", va="center", fontsize=10, color="#c0392b")
         else:
-            ax.text(x, y, f"{v.label} = {v.data:g}", ha="center", va="center", fontsize=11)
+            ax.text(x, y, text(v), ha="center", va="center", fontsize=11)
         if v.op:
-            # The operation's circle, just left of its Value, with an arrow into the box.
-            ox = x - BOX_W / 2 - 0.45
-            ax.add_patch(plt.Circle((ox, y), 0.2, lw=1.5, ec="black", fc="white"))
-            ax.text(ox, y, v.op, ha="center", va="center", fontsize=12)
-            ax.annotate("", xy=(x - BOX_W / 2, y), xytext=(ox + 0.2, y), arrowprops=dict(arrowstyle="->", lw=1.5))
+            # The operation's circle, just left of its Value, with an arrow into the box. A bigger circle and a
+            # smaller font for a word like tanh.
+            r = radius[v] = 0.2 if len(v.op) == 1 else 0.3
+            ox = x - box_w / 2 - 0.25 - r
+            ax.add_patch(plt.Circle((ox, y), r, lw=1.5, ec="black", fc="white"))
+            ax.text(ox, y, v.op, ha="center", va="center", fontsize=12 if len(v.op) == 1 else 9)
+            ax.annotate("", xy=(x - box_w / 2, y), xytext=(ox + r, y), arrowprops=dict(arrowstyle="->", lw=1.5))
     # One arrow per edge, from an input's box to the circle of the operation that used it. When the same input
     # is used twice (a + a), its two arrows are bent apart so both can be seen.
     count = {}
@@ -81,11 +102,12 @@ def draw(ax, root, title, grads=False):
         count[(src, dst)] = n + 1
         bend = 0 if edges.count((src, dst)) == 1 else (0.35 if n == 0 else -0.35)
         (x0, y0), (x1, y1) = pos[src], pos[dst]
-        ax.annotate("", xy=(x1 - BOX_W / 2 - 0.65, y1), xytext=(x0 + BOX_W / 2, y0),
-                    arrowprops=dict(arrowstyle="->", lw=1.5, color="#555", connectionstyle=f"arc3,rad={bend}"))
+        ax.annotate("", xy=(x1 - box_w / 2 - 0.25 - 2 * radius[dst], y1), xytext=(x0 + box_w / 2, y0),
+                    arrowprops=dict(arrowstyle="->", lw=1.5, color="#555", connectionstyle=f"arc3,rad={bend}"),
+                    zorder=0.5)  # behind the boxes, so an arrow passing a box doesn't strike through its text
     xs = [p[0] for p in pos.values()]
     ys = [p[1] for p in pos.values()]
-    ax.set_xlim(min(xs) - 0.9, max(xs) + 0.9)
+    ax.set_xlim(min(xs) - box_w / 2 - 0.3, max(xs) + box_w / 2 + 0.3)
     ax.set_ylim(min(ys) - 0.8, max(ys) + 0.8)
     ax.set_aspect("equal")
     ax.axis("off")

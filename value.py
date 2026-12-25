@@ -10,16 +10,19 @@
 # every number it depends on.
 #
 # Lesson 1.3 adds the walk back: grad and backward in the class, SLOPES and order below walk, and wrap for plain
-# numbers. The lesson that uses them is backprop.py. Lesson 1.4 adds subtraction, for fit_line.py.
+# numbers. The lesson that uses them is backprop.py. Lesson 1.4 adds subtraction, for fit_line.py. Lesson 1.5 adds
+# tanh, for nn.py.
+import math
 
 
 class Value:
     def __init__(self, data, inputs=(), op="", label=""):
         self.data = data  # the number itself
-        # The Values this one was made from: none for a number we typed in (a "leaf"), two for a + or a ×.
+        # The Values this one was made from: none for a number we typed in (a "leaf"), one for tanh,
+        # two for a + or a ×.
         # A tuple, not a set, so that a + a keeps both of its inputs, even though they are the same Value.
         self.inputs = inputs
-        self.op = op  # the operation that made it: "+", "×", or "" for a leaf
+        self.op = op  # the operation that made it: "+", "×", "tanh", or "" for a leaf
         self.label = label  # a name, only for printing and drawing
         # Lesson 1.3: how much the final result moves per nudge of this Value (its slope, or gradient).
         # 0 until backward() fills it in.
@@ -53,6 +56,12 @@ class Value:
 
     def __rsub__(self, other):
         return wrap(other) + (-self)
+
+    def tanh(self):
+        # Lesson 1.5: the squash. tanh takes any number and squeezes it into the range -1 to 1: about the number
+        # itself near 0, flattening out towards +1 for big positive numbers and -1 for big negative ones. One input,
+        # so one local slope.
+        return Value(math.tanh(self.data), (self,), "tanh")
 
     def backward(self):
         # Lesson 1.3: fill in the grad of every Value this one depends on, in one walk backwards.
@@ -104,6 +113,10 @@ def wrap(x):
 SLOPES = {
     "+": lambda v: (1.0, 1.0),
     "×": lambda v: (v.inputs[1].data, v.inputs[0].data),
+    # Lesson 1.5: tanh's slope is 1 - tanh², from its own output: 1 at 0, where tanh is steepest, and close to 0
+    # far out, where it has flattened and a nudge of its input barely moves it. (Calculus gives this; nn.py part 3
+    # checks it against nudging, and grad.py does for any tanh(...) you type.)
+    "tanh": lambda v: (1.0 - v.data**2,),
 }
 
 
