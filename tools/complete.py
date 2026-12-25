@@ -1,6 +1,7 @@
 # Type a beginning, and a model continues it by sampling, one symbol at a time.
 #   uv run tools/complete.py                      interactive: type a line, get a continuation; Ctrl-D quits
 #   uv run tools/complete.py "the cat"            one continuation, then exit
+#   uv run tools/complete.py --load data/book.npz     talk to a model you trained with tools/train.py --save
 #   --seed 0 makes it repeatable; --temperature 0.5 makes it tamer, 2 wilder; --length caps the continuation.
 import argparse
 import sys
@@ -9,9 +10,10 @@ import numpy as np
 
 from tinylm.bigram import count_bigrams, encode_corpus, load_counts
 from tinylm.clean import load_clean_articles
+from tinylm.model_file import load
 from tinylm.neural_bigram import pair_counts, softmax, train
 from lessons.ch0.sample import probabilities, sample_next
-from tinylm.vocab import BOUNDARY, decode, encode, load_vocab
+from tinylm.vocab import BOUNDARY, decode, encode, load_vocab, make_stoi
 
 
 def bigram():
@@ -62,6 +64,13 @@ MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "big
           "bigram-nn": bigram_nn}
 
 
+def from_file(path):
+    # A model saved by tools/train.py: its own vocabulary, and its knobs. No Wikipedia needed.
+    _, itos, knobs = load(path)
+    P = softmax(knobs["W"])
+    return itos, make_stoi(itos), lambda ids: P[ids[-1]]
+
+
 def with_temperature(p, temperature):
     # The N ** k knob from lesson 0.3, with k = 1 / temperature, for any model's probabilities: below 1
     # sharpens them (likely gets likelier), above 1 flattens them. Dividing by the largest first keeps every
@@ -86,7 +95,9 @@ def complete(prompt, stoi, next_probs, rng, length, temperature):
 def main():
     parser = argparse.ArgumentParser(description="Type a beginning; the model continues it.")
     parser.add_argument("prompt", nargs="?", help="continue this once and exit (default: interactive)")
-    parser.add_argument("--model", choices=MODELS, default="bigram")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--model", choices=MODELS, default="bigram")
+    which.add_argument("--load", help="a model file saved by tools/train.py, instead of --model")
     parser.add_argument("--seed", type=int, help="same seed, same continuations (default: different each run)")
     parser.add_argument("--temperature", type=float, default=1.0, help="above 0; 1 is the model as it is")
     parser.add_argument("--length", type=int, default=200, help="at most this many characters (default 200)")
@@ -96,8 +107,14 @@ def main():
     if args.length < 1:
         parser.error("--length must be at least 1")
 
-    print("Loading the model (about 10 s)...")
-    itos, stoi, next_probs = MODELS[args.model]()
+    if args.load is not None:
+        try:
+            itos, stoi, next_probs = from_file(args.load)
+        except (OSError, ValueError) as e:
+            parser.error(str(e))
+    else:
+        print("Loading the model (about 10 s)...")
+        itos, stoi, next_probs = MODELS[args.model]()
     rng = np.random.default_rng(args.seed)
 
     def show(prompt):

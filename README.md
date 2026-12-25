@@ -64,6 +64,8 @@ uv run tools/watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (o
 uv run tools/show_clean.py --random   # one article, with what the cleaning takes out marked; or give a title
 uv run tools/watch_bigram.py # watch the bigram's 5,625 knobs learn; try --lr 200, --rows "e x", --text your_file.txt
 uv run tools/watch_batches.py # batch sizes race to the same loss; try --batches "100 100000", --lr 10
+uv run tools/train.py --text your_file.txt --save data/mine.npz # a fresh model from any text; --load to carry on
+uv run tools/complete.py --load data/mine.npz # talk to the model you trained
 uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
 ```
 
