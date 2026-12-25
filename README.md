@@ -22,6 +22,27 @@ per lesson, each ending with something that runs.
 8. Chat: a fine-tune (#10)
 9. Optional bonus: our own inference, on a microcontroller or in C on the Mac (#11)
 
+## Scoreboard
+
+Every model so far, scored on the same thing: its loss, the average surprise per symbol on Simple English Wikipedia
+(lower is better; lesson 0.4). Each chapter's last lesson adds its model here. Chapter 0's losses are measured on the
+very text the counts came from, which flatters the counted ones; from chapter 2 on, models are also measured on text
+they have never seen.
+
+| Model | Chapter | Parameters | Loss (nats/symbol) | Measured on | After "The history of" |
+|---|---|---|---|---|---|
+| knows nothing (`uniform`) | 0 | 0 | 4.317 | the counted text | `the history of—ge□ö}zé4]!` ¶ |
+| frequencies only (`frequencies`) | 0 | 75 | 3.223 | the counted text | `the history ofla  ↵,scrv↵ p ceprat  hlst:4hlht coioyvirisitwes f\|eb i n\|e te sahe0i s1n9ons'knmor\|tcdv c18 p42 3wf` |
+| bigram (`bigram`) | 0 | 5,625 | 2.566 | the counted text | `the history ofon eccous.↵ w g winie \|\|\| –78620 finthsereranges wong otthe s as \| -ialy (bis:4, hed gly gub wwhe94)` |
+
+Samples: `uv run complete.py --model <uniform|frequencies|bigram> --seed 0 --length 100 "The history of"`. ↵ is a new
+line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the numbers the
+model learned: one per symbol for frequencies, one per pair (75 × 75) for the bigram.
+
+![The scoreboard: every model's loss](img/scoreboard.png)
+
+To add a model: one line in `ROWS` in `scoreboard.py`, `uv run scoreboard.py`, and one row in the table above.
+
 ## Running
 
 Needs [uv](https://docs.astral.sh/uv/).
