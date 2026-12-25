@@ -118,8 +118,8 @@ if __name__ == "__main__":
     print(f"Encoded: {ids}")
     print(f"Decoded: {decode(ids, itos)!r}")
 
-    # Where all the '|' come from: tables, left in the text as wiki markup. We keep them; cleaning the text is
-    # chapter 6 (#8). For now, the model will simply learn tables too.
+    # Where all the '|' come from: tables, left in the text as wiki markup. Chapter 0 keeps them, so its models
+    # learn tables too; lesson 2.1 takes them out (tinylm/clean.py).
     article = next(a for a in articles if "\n|" in a)
     start = article.index("\n|")
     start = article.rfind("\n", 0, max(start - 60, 0)) + 1

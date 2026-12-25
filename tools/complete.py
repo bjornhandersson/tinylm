@@ -7,7 +7,8 @@ import sys
 
 import numpy as np
 
-from tinylm.bigram import load_counts
+from tinylm.bigram import count_bigrams, encode_corpus, load_counts
+from tinylm.clean import load_clean_articles
 from lessons.ch0.sample import probabilities, sample_next
 from tinylm.vocab import BOUNDARY, decode, encode, load_vocab
 
@@ -24,6 +25,14 @@ def bigram():
     return itos, stoi, next_probs
 
 
+def bigram_clean():
+    # Lesson 2.1's bigram: the same counting, on the text with the tables and other markup taken out. Same 75
+    # symbols, so '|' is still in the vocabulary; the model has just almost never seen it.
+    itos, stoi = load_vocab()
+    P = probabilities(count_bigrams(encode_corpus(load_clean_articles(), stoi), len(itos)))
+    return itos, stoi, lambda ids: P[ids[-1]]
+
+
 def uniform():
     # Knows nothing: every symbol equally likely, whatever came before (lesson 0.4's 4.317). No counts needed.
     itos, stoi = load_vocab()
@@ -37,7 +46,7 @@ def frequencies():
 
 
 # Each model: () -> (itos, stoi, next_probs). Later chapters add theirs here.
-MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram}
+MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "bigram-clean": bigram_clean}
 
 
 def with_temperature(p, temperature):

@@ -1,5 +1,5 @@
 # The scoreboard picture for README.md: every model's loss as a bar. Writes img/scoreboard.png.
-# At the end of a chapter, add its model as one row here, and one row to the table in README.md.
+# A lesson that adds a model adds it as one row here, and one row to the table in README.md.
 from pathlib import Path
 
 import matplotlib
@@ -12,6 +12,7 @@ ROWS = [
     ("knows nothing", 0, 4.317, "the counted text"),
     ("frequencies only", 0, 3.223, "the counted text"),
     ("bigram", 0, 2.566, "the counted text"),
+    ("bigram, clean text", 2, 2.527, "the cleaned\ncounted text"),
 ]
 
 if __name__ == "__main__":
