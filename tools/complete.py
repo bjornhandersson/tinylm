@@ -8,6 +8,7 @@ import sys
 import numpy as np
 
 from tinylm.bigram import count_bigrams, encode_corpus, load_counts
+from tinylm import mlp as mlp_model
 from tinylm.clean import load_clean_articles
 from tinylm.neural_bigram import pair_counts, softmax, train
 from lessons.ch0.sample import probabilities, sample_next
@@ -57,9 +58,18 @@ def frequencies():
     return itos, stoi, lambda ids: N.sum(axis=0) / N.sum()
 
 
+def mlp():
+    # Lesson 2.6's MLP: reads the last 8 symbols. Trained by lessons/ch2/mlp.py, which saves it to data/mlp.npz.
+    if not mlp_model.SAVED.exists():
+        sys.exit("No trained MLP yet: run  uv run lessons/ch2/mlp.py  first (about 5 minutes).")
+    itos, stoi = load_vocab()
+    p = mlp_model.load()
+    return itos, stoi, lambda ids: mlp_model.next_probs(p, ids)
+
+
 # Each model: () -> (itos, stoi, next_probs). Later chapters add theirs here.
 MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "bigram-clean": bigram_clean,
-          "bigram-nn": bigram_nn}
+          "bigram-nn": bigram_nn, "mlp": mlp}
 
 
 def with_temperature(p, temperature):

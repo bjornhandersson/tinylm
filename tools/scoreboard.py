@@ -18,11 +18,14 @@ ROWS = [
     ("bigram, learned", 2, 2.528, "the cleaned text\nit learned from", True),
     ("bigram, unseen text", 2, 2.526, "unseen articles\n(lesson 2.4)", False),
     ("bigram, 2-number\nembeddings", 2, 2.726, "unseen articles", False),
+    ("MLP, 8 characters\nback", 2, 1.878, "unseen articles", False),
 ]
 # One model reached two ways gets one colour: the learned bigram's table is found by gradient descent
 # instead of by counting (lesson 2.2). Its 0.001 more is the loop not quite done, not a different model.
 # Lesson 2.4's row is that model again, counted on 90% of the articles and measured on the other 10%.
 SAME = {"bigram, clean text": "#e08a1e", "bigram, learned": "#e08a1e", "bigram, unseen text": "#e08a1e"}
+# Lesson 2.6's MLP gets a colour of its own, green: the first model that beats the bigram.
+SAME["MLP, 8 characters\nback"] = "#2ca02c"
 
 if __name__ == "__main__":
     names = [f"{model}\n(chapter {chapter})\n\nmeasured on\n{text}" for model, chapter, _, text, _ in ROWS]
@@ -38,7 +41,8 @@ if __name__ == "__main__":
     for bar, (model, _, loss, _, _) in zip(bars, ROWS):
         note = {"bigram, learned": "same model,\nfound by training",
                 "bigram, unseen text": "counted on 90%,\nthe honest test",
-                "bigram, 2-number\nembeddings": "worse on purpose:\npays off in 2.6"}
+                "bigram, 2-number\nembeddings": "worse on purpose:\npays off in 2.6",
+                "MLP, 8 characters\nback": "8 characters of\ncontext"}
         if model in note:
             ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, note[model], ha="center", fontsize=8,
                     color="#b06000")
@@ -48,7 +52,8 @@ if __name__ == "__main__":
             fontweight="bold", color="tab:green")
     ax.set_ylabel("loss, nats per symbol (lower is better)")
     ax.set_ylim(0, max(losses) * 1.12)
-    ax.set_title("tinylm scoreboard: on articles it never saw, the bigram's 2.526 is the number to beat")
+    ax.set_title("tinylm scoreboard: reading 8 characters back, the MLP beats the bigram on unseen text, "
+                 "1.878 to 2.526")
     fig.tight_layout()
     img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)

@@ -41,14 +41,17 @@ cleaned text the chapter 0 bigram scores 2.556, not 2.566.
 | bigram, learned (`bigram-nn`) | 2 | 5,625 | 2.528 | the cleaned text it learned from | `the history ofon edusst↵↵ w f winie mocix: mor finthras cinger bcag n she on d me. aly 3019éödioshelly fuy wy, (6)` |
 | bigram on unseen text | 2 | 5,625 | 2.526 | unseen articles (lesson 2.4) | like `bigram-clean`, counted on 90% of the articles |
 | bigram, 2-number embeddings | 2 | 375 | 2.726 | unseen articles | `the history ofon ecbodeyl y f wten alose'kolraictengy heranger bhe↵ tend an as mey asy 2012–) gislicly fy,` ¶ |
+| MLP, 8 characters back (`mlp`) | 2 | 32,025 | 1.878 | unseen articles | `the history of treckast, ever book and rwhich alledigtonderber 26 jeneruates stituted. 1968 – villary, ↵fwemwui, 1` |
 
-Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram|bigram-clean|bigram-nn> --seed 0 --length 100 "The history of"`. ↵ is
+Samples: `uv run tools/complete.py --model <uniform|frequencies|bigram|bigram-clean|bigram-nn|mlp> --seed 0 --length 100 "The history of"`. ↵ is
 a new line, □ is a character outside the vocabulary, and ¶ means the model ended the article. Parameters are the
 numbers the model learned: one per symbol for frequencies, one per pair (75 × 75) for the bigram. The learned
 bigram's table is found by gradient descent from random numbers instead of by counting, and ends close to the clean
 bigram's (lesson 2.2): the same model, so the same colour in the picture. The 2-number embeddings (lesson 2.5) have
 375: 2 numbers for each character before, 2 for each character next, and one per next character for how common it
-is. Its sample is printed by `uv run lessons/ch2/embedding.py`, with the same prompt and seed.
+is. Its sample is printed by `uv run lessons/ch2/embedding.py`, with the same prompt and seed. The MLP (lesson 2.6) has 32,025:
+10 numbers for each character, 80 × 200 + 200 for its hidden layer, and 200 × 75 + 75 for its scores. Its knobs are
+trained by `uv run lessons/ch2/mlp.py` and saved to `data/mlp.npz`, which `--model mlp` reads.
 
 ![The scoreboard: every model's loss](img/scoreboard.png)
 
@@ -71,6 +74,7 @@ uv run tools/watch_bigram.py # watch the bigram's 5,625 knobs learn; try --lr 20
 uv run tools/watch_batches.py # batch sizes race to the same loss; try --batches "100 100000", --lr 10
 uv run tools/watch_split.py  # the gap between seen and unseen text closes as the text grows; try --seed 1
 uv run tools/watch_embedding.py # the 75 characters drift into groups as they learn 2 numbers each; try --seed 1
+uv run tools/watch_mlp.py     # the MLP learns: its loss drops below the bigram's, its text turns into word bits
 uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
 ```
 
@@ -98,3 +102,4 @@ uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo
 | 2.3 Minibatches | `lessons/ch2/minibatch.py`, `tinylm/neural_bigram.py` (`train_batches`) | `plots/plot_minibatch.py` | `tools/watch_batches.py` |
 | 2.4 Train and validation | `tinylm/split.py`, `lessons/ch2/validation.py` | `tools/watch_split.py --png`, copied to `img/2.4-gap.png` | `tools/watch_split.py` |
 | 2.5 Embeddings | `lessons/ch2/embedding.py` | `tools/watch_embedding.py --png` (and `--png-step 0`), copied to `img/2.5-*.png` | `tools/watch_embedding.py` |
+| 2.6 An MLP over 8 characters | `tinylm/mlp.py`, `lessons/ch2/mlp.py`, `tools/complete.py` (`mlp`) | `tools/watch_mlp.py --steps 50000 --png` (and `--png-step 300`), copied to `img/2.6-*.png` | `tools/watch_mlp.py` |
