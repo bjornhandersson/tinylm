@@ -73,7 +73,7 @@ for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few mi
 | **[Chapter 3: The transformer](https://github.com/bjornhandersson/tinylm/issues/5)** | **The design behind GPT, at a tiny size (in progress).** | |
 | [3.1 Attention](https://github.com/bjornhandersson/tinylm/pull/66) | A weighted average of the past. | `lessons/ch3/by_place.py`<br>`tools/watch_by_place.py` |
 | [3.2 Queries, keys and values](https://github.com/bjornhandersson/tinylm/pull/67) | Weights that depend on the text. | `lessons/ch3/qkv.py`<br>`tools/watch_attention.py` |
-| [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/issues/61) | Hide the future, and tell the model where each character is. |  |
+| [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/pull/68) | Hide the future, and tell the model where each character is. | `lessons/ch3/causal.py`<br>`tools/watch_causal.py` |
 | [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/issues/62) | Several heads look for different things. |  |
 | [3.5 The block](https://github.com/bjornhandersson/tinylm/issues/63) | Residuals, layer norm and the MLP. |  |
 | [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/issues/64) | Put together, it should beat the MLP. |  |
