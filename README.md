@@ -63,6 +63,7 @@ uv run tools/neuron.py      # one neuron's weights and bias on sliders: can it s
 uv run tools/watch_xor.py   # watch a network learn XOR, live; try --hidden 0 (one neuron), --hidden 2, --seed, --lr
 uv run tools/show_clean.py --random   # one article, with what the cleaning takes out marked; or give a title
 uv run tools/watch_bigram.py # watch the bigram's 5,625 knobs learn; try --lr 200, --rows "e x", --text your_file.txt
+uv run tools/watch_batches.py # batch sizes race to the same loss; try --batches "100 100000", --lr 10
 uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo root
 ```
 
@@ -87,3 +88,4 @@ uv run tinylm/vocab.py      # any lesson's file runs the same way, from the repo
 | 1.6 A tiny network learns XOR | `lessons/ch1/xor.py` | `plots/plot_xor.py` | `tools/watch_xor.py` |
 | 2.1 Look at your data, then clean it | `tinylm/clean.py`, `lessons/ch2/clean_text.py` | `plots/plot_clean.py` | `tools/show_clean.py` |
 | 2.2 The bigram as a neural net | `tinylm/neural_bigram.py`, `lessons/ch2/bigram_nn.py` | `plots/plot_bigram_nn.py` | `tools/watch_bigram.py` |
+| 2.3 Minibatches | `lessons/ch2/minibatch.py`, `tinylm/neural_bigram.py` (`train_batches`) | `plots/plot_minibatch.py` | `tools/watch_batches.py` |
