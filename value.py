@@ -10,7 +10,7 @@
 # every number it depends on.
 #
 # Lesson 1.3 adds the walk back: grad and backward in the class, SLOPES and order below walk, and wrap for plain
-# numbers. The lesson that uses them is backprop.py.
+# numbers. The lesson that uses them is backprop.py. Lesson 1.4 adds subtraction, for fit_line.py.
 
 
 class Value:
@@ -42,6 +42,17 @@ class Value:
 
     def __rmul__(self, other):
         return wrap(other) * self
+
+    # Lesson 1.4: subtraction, built from what we already have, so it needs no slope rule of its own:
+    # -a is a × (-1), and a - b is a + (-b). Backprop walks through the × and the + as usual.
+    def __neg__(self):
+        return self * -1
+
+    def __sub__(self, other):
+        return self + (-wrap(other))
+
+    def __rsub__(self, other):
+        return wrap(other) + (-self)
 
     def backward(self):
         # Lesson 1.3: fill in the grad of every Value this one depends on, in one walk backwards.
