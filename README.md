@@ -51,4 +51,5 @@ Needs [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run complete.py    # type a beginning, and the model continues it
 uv run grad.py        # type an expression, and get every slope by backprop and by nudging
+uv run fit.py         # fit a line by gradient descent; try your own --lr, --steps and --points
 ```
