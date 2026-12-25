@@ -2,7 +2,7 @@
 #   uv run grad.py "(a*b + c)*k" a=2 b=-3 c=10 k=-2     one expression, then exit
 #   uv run grad.py                                       interactive: an expression, then its values; Ctrl-D quits
 #   --draw also saves a picture of the graph, with every Value's grad, to data/grad.png.
-# Only + and * so far, and plain numbers (3*a). A later lesson adds more operations.
+# Only +, - and * so far, and plain numbers (3*a). A later lesson adds more operations.
 import argparse
 from pathlib import Path
 
@@ -57,7 +57,7 @@ def run(expression, assignments, draw):
         print(f"{e}: give it a value, like {e.name}=1")
         return
     except (TypeError, ZeroDivisionError):
-        print("only + and * so far, and plain numbers: a*b + 3*c works; a - b, a/b and a**2 come in a later lesson")
+        print("only +, - and * so far, and plain numbers: a*b - 3*c works; a/b and a**2 come in a later lesson")
         return
     # The difference column: nudging is a little off (lesson 1.1 part 1), more where the slope itself changes
     # fast, as in a*a*a. Backprop is exact; the difference is nudging's error.
@@ -89,7 +89,7 @@ def main():
     if args.expression:
         run(args.expression, args.values, args.draw)
         return
-    print("Type an expression of + and *, then its values. Ctrl-D quits.")
+    print("Type an expression of +, - and *, then its values. Ctrl-D quits.")
     while True:
         try:
             expression = input("\nexpression> ").strip()
