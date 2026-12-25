@@ -9,11 +9,11 @@ import numpy as np
 
 from bigram import load_counts
 from sample import probabilities, sample_next
-from vocab import BOUNDARY, decode, encode
+from vocab import BOUNDARY, decode, encode, load_vocab
 
 
 def bigram():
-    # Chapter 0's model.
+    # Chapter 0's bigram: one symbol of memory.
     itos, stoi, N = load_counts()
     P = probabilities(N)
 
@@ -24,8 +24,20 @@ def bigram():
     return itos, stoi, next_probs
 
 
+def uniform():
+    # Knows nothing: every symbol equally likely, whatever came before (lesson 0.4's 4.317). No counts needed.
+    itos, stoi = load_vocab()
+    return itos, stoi, lambda ids: np.full(len(itos), 1 / len(itos))
+
+
+def frequencies():
+    # Knows only how common each symbol is, whatever came before (lesson 0.4's 3.223).
+    itos, stoi, N = load_counts()
+    return itos, stoi, lambda ids: N.sum(axis=0) / N.sum()
+
+
 # Each model: () -> (itos, stoi, next_probs). Later chapters add theirs here.
-MODELS = {"bigram": bigram}
+MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram}
 
 
 def with_temperature(p, temperature):
