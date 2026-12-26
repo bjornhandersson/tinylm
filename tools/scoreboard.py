@@ -26,6 +26,7 @@ ROWS = [
     ("8 characters averaged,\nweights by place", 3, 2.077, "unseen articles", False),
     ("attention: queries,\nkeys, values, + place", 3, 2.075, "unseen articles", False),
     ("attention, masked,\npositions, 32 back", 3, 2.095, "unseen articles", False),
+    ("attention, 4 heads,\nthe same knobs", 3, 2.050, "unseen articles", False),
 ]
 # One model reached two ways gets one colour: the learned bigram's table is found by gradient descent
 # instead of by counting (lesson 2.2). Its 0.001 more is the loop not quite done, not a different model.
@@ -41,6 +42,9 @@ SAME["8 characters averaged,\nweights by place"] = "#7b3fa0"
 SAME["attention: queries,\nkeys, values, + place"] = "#4b1f6b"
 # Lesson 3.3's adds positions and the mask, and reads 32 characters: darker still.
 SAME["attention, masked,\npositions, 32 back"] = "#2e1a47"
+# Lesson 3.4's is 3.3's model with its attention split into four heads: the same knobs, a new idea, a colour of its
+# own, deep blue.
+SAME["attention, 4 heads,\nthe same knobs"] = "#1f3a6b"
 
 if __name__ == "__main__":
     names = [f"{model}\n(chapter {chapter})\n\nmeasured on\n{text}" for model, chapter, _, text, _ in ROWS]
@@ -61,7 +65,8 @@ if __name__ == "__main__":
                 "MLP, 500 neurons,\ngain lowered": "learning rate\n1, then 0.1",
                 "8 characters averaged,\nweights by place": "worse on purpose:\na learned filter,\nnot yet attention",
                 "attention: queries,\nkeys, values, + place": "weights from\nthe text: almost\nno gain yet",
-                "attention, masked,\npositions, 32 back": "reads 32, gains\nlittle past 4"}
+                "attention, masked,\npositions, 32 back": "reads 32, gains\nlittle past 4",
+                "attention, 4 heads,\nthe same knobs": "4 heads beat 1\non every\nstart tried"}
         if model in note:
             ax.text(bar.get_x() + bar.get_width() / 2, loss + 0.45, note[model], ha="center", fontsize=8,
                     color="#b06000")
@@ -71,8 +76,8 @@ if __name__ == "__main__":
             fontweight="bold", color="tab:green")
     ax.set_ylabel("loss, nats per symbol (lower is better)")
     ax.set_ylim(0, max(losses) * 1.12)
-    ax.set_title("tinylm scoreboard, Chapter 3: attention with positions and a mask reads 32 characters but gains "
-                 "little past 4, and lands at 2.095")
+    ax.set_title("tinylm scoreboard, Chapter 3: four attention heads beat one on every start tried, with the same "
+                 "knobs; this run 2.050")
     fig.tight_layout()
     img = Path(__file__).parent.parent / "img"
     img.mkdir(exist_ok=True)
