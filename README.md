@@ -106,6 +106,7 @@ scored on windows that move so every character is scored once, each with at leas
 | 8 characters averaged, weights by place (3.1) | 18,033 | 2.077 | ` tiaught 0.` |
 | Attention: queries, keys and values, plus place (3.2) | 19,713 | 2.075 | ` to butisum kemed to the lv.↵↵mancan` |
 | Attention with positions and a mask, 32 characters back (3.3) | 20,955 | 2.095 | ` ti by foul wellyent is six"↵clias t` |
+| Multi-head attention: 4 heads, the same knobs (3.4) | 20,955 | 2.050 | ` to glopous peraphile commj-closes i` |
 
 Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
 The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.

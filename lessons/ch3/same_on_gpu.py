@@ -1,7 +1,7 @@
 # Lesson 3.3's model, again, in PyTorch: the same thing, computed by a library, on the Mac's GPU.
 #
-# No new idea here. Lesson 3.4 and on train on the GPU through PyTorch, so this script shows that the library does
-# what the lessons did by hand, before anything new is built on it:
+# No new idea here. The lessons from 3.4 on train with PyTorch (on the CPU or the GPU, whichever is faster at their
+# size), so this script shows that the library does what the lessons did by hand, before anything new is built on it:
 #
 #   A. Its autograd is chapter 1's Value grown up: the same backward(), the same .grad, the same numbers.
 #   B. Its version of 3.3's model gives 3.3's loss and every gradient, on the same knobs and the same text.
