@@ -74,7 +74,7 @@ for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few mi
 | [3.1 Attention](https://github.com/bjornhandersson/tinylm/pull/66) | A weighted average of the past. | `lessons/ch3/by_place.py`<br>`tools/watch_by_place.py` |
 | [3.2 Queries, keys and values](https://github.com/bjornhandersson/tinylm/pull/67) | Weights that depend on the text. | `lessons/ch3/qkv.py`<br>`tools/watch_attention.py` |
 | [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/pull/68) | Hide the future, and tell the model where each character is. | `lessons/ch3/causal.py`<br>`tools/watch_causal.py` |
-| [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/issues/62) | Several heads look for different things. |  |
+| [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/pull/70) | Several heads look for different things. | `lessons/ch3/heads.py`<br>`tools/watch_heads.py` |
 | [3.5 The block](https://github.com/bjornhandersson/tinylm/issues/63) | Residuals, layer norm and the MLP. |  |
 | [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/issues/64) | Put together, it should beat the MLP. |  |
 | **[Chapter 4: Tokens](https://github.com/bjornhandersson/tinylm/issues/6)** | **Read pieces of words instead of single characters.** | |
@@ -106,6 +106,7 @@ scored on windows that move so every character is scored once, each with at leas
 | 8 characters averaged, weights by place (3.1) | 18,033 | 2.077 | ` tiaught 0.` |
 | Attention: queries, keys and values, plus place (3.2) | 19,713 | 2.075 | ` to butisum kemed to the lv.↵↵mancan` |
 | Attention with positions and a mask, 32 characters back (3.3) | 20,955 | 2.095 | ` ti by foul wellyent is six"↵clias t` |
+| Multi-head attention: 4 heads, the same knobs (3.4) | 20,955 | 2.050 | ` to glopous peraphile commj-closes i` |
 
 Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
 The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.
