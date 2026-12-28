@@ -47,6 +47,7 @@ A chapter links to its issue. A finished lesson links to its pull request, and o
 To run a script, put `uv run` in front of it, in the repo's folder. The ones in `tools/` are for playing with:
 `neuron.py` and the `watch_` ones open a window. Most scripts finish in a few minutes. `mlp.py` and `overfit.py` train
 for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few minutes before their window opens.
+`gpt.py` trains for about 10 minutes on the Mac's GPU (2½ with `--steps 12000`).
 
 | Chapter and lessons | What it's about | Run it |
 |---|---|---|
@@ -76,8 +77,7 @@ for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few mi
 | [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/pull/68) | Hide the future, and tell the model where each character is. | `lessons/ch3/causal.py`<br>`tools/watch_causal.py` |
 | [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/pull/70) | Several heads look for different things. | `lessons/ch3/heads.py`<br>`tools/watch_heads.py` |
 | [3.5 The block](https://github.com/bjornhandersson/tinylm/pull/71) | Residuals, layer norm and the MLP. | `lessons/ch3/block.py`<br>`tools/watch_block.py` |
-| [3.5 The block](https://github.com/bjornhandersson/tinylm/issues/63) | Residuals, layer norm and the MLP. |  |
-| [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/issues/64) | Put together, it should beat the MLP. |  |
+| [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/pull/72) | Four blocks stacked beat the MLP. | `lessons/ch3/gpt.py`<br>`tools/watch_gpt.py` |
 | **[Chapter 4: Tokens](https://github.com/bjornhandersson/tinylm/issues/6)** | **Read pieces of words instead of single characters.** | |
 | **[Chapter 5: Real training](https://github.com/bjornhandersson/tinylm/issues/7)** | **Train a GPT of 10-50 million parameters overnight on the Mac's GPU.** | |
 | **[Chapter 6: Data](https://github.com/bjornhandersson/tinylm/issues/8)** | **Clean all of English Wikipedia and remove its duplicates.** | |
@@ -92,7 +92,7 @@ paths (`uv run vocab.py`). Use the ones in this table instead. The `plot_` scrip
 ## Scoreboard
 
 The loss is how surprised a model is, on average, by the next character: lower is better. Knowing nothing scores 4.317,
-the same as guessing between all 75 characters. The best so far, 1.731, is like guessing between about 6. Every
+the same as guessing between all 75 characters. The best so far, 1.391, is like guessing between about 4. Every
 loss here is on articles the model never saw while learning. A model that reads a window of characters (from 3.3 on) is
 scored on windows that move so every character is scored once, each with at least 8 characters before it, as the
 8-character models had.
@@ -103,12 +103,13 @@ scored on windows that move so every character is scored once, each with at leas
 | Bigram: 1 character back (2.4) | 5,625 | 2.526 | `on edusst↵↵ w f winie mocix"four fin` |
 | Bigram with 2-number embeddings (2.5) | 375 | 2.726 | `on ecbodeyl y f wten alose'kolraicte` |
 | MLP: 8 characters back (2.6) | 32,025 | 1.878 | ` treckast, ever book and rwhich alled` |
-| Bigger MLP, learning rate lowered at the end (2.7) | 78,825 | **1.731** | ` treshofo.  gersysteans.↵↵:jring corr` |
+| Bigger MLP, learning rate lowered at the end (2.7) | 78,825 | 1.731 | ` treshofo.  gersysteans.↵↵:jring corr` |
 | 8 characters averaged, weights by place (3.1) | 18,033 | 2.077 | ` tiaught 0.` |
 | Attention: queries, keys and values, plus place (3.2) | 19,713 | 2.075 | ` to butisum kemed to the lv.↵↵mancan` |
 | Attention with positions and a mask, 32 characters back (3.3) | 20,955 | 2.095 | ` ti by foul wellyent is six"↵clias t` |
 | Multi-head attention: 4 heads, the same knobs (3.4) | 20,955 | 2.050 | ` to glopous peraphile commj-closes i` |
 | One transformer block: residuals, layer norm and an MLP (3.5) | 21,019 | 1.938 | ` to played  becapter allin'wish adde` |
+| A tiny GPT: 4 blocks, 128 wide, 64 characters back (3.6) | 818,763 | **1.391** | ` teenwood,  - became a forwick on se` |
 
 Parameters are the numbers a model learns. In the samples, ↵ is a new line and □ a character the model doesn't know.
 The [chart](img/scoreboard.png) also has the models that were only measured on the text they learned from.
