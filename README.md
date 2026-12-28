@@ -47,6 +47,7 @@ A chapter links to its issue. A finished lesson links to its pull request, and o
 To run a script, put `uv run` in front of it, in the repo's folder. The ones in `tools/` are for playing with:
 `neuron.py` and the `watch_` ones open a window. Most scripts finish in a few minutes. `mlp.py` and `overfit.py` train
 for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few minutes before their window opens.
+`gpt.py` trains for about 10 minutes on the Mac's GPU (2½ with `--steps 12000`).
 
 | Chapter and lessons | What it's about | Run it |
 |---|---|---|
