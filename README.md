@@ -76,8 +76,7 @@ for about 5 minutes each, and `watch_mlp.py` and `watch_overfit.py` for a few mi
 | [3.3 Causal masking and positions](https://github.com/bjornhandersson/tinylm/pull/68) | Hide the future, and tell the model where each character is. | `lessons/ch3/causal.py`<br>`tools/watch_causal.py` |
 | [3.4 Multi-head attention](https://github.com/bjornhandersson/tinylm/pull/70) | Several heads look for different things. | `lessons/ch3/heads.py`<br>`tools/watch_heads.py` |
 | [3.5 The block](https://github.com/bjornhandersson/tinylm/pull/71) | Residuals, layer norm and the MLP. | `lessons/ch3/block.py`<br>`tools/watch_block.py` |
-| [3.5 The block](https://github.com/bjornhandersson/tinylm/issues/63) | Residuals, layer norm and the MLP. |  |
-| [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/issues/64) | Put together, it should beat the MLP. |  |
+| [3.6 A tiny character GPT](https://github.com/bjornhandersson/tinylm/pull/72) | Four blocks stacked beat the MLP. | `lessons/ch3/gpt.py`<br>`tools/watch_gpt.py` |
 | **[Chapter 4: Tokens](https://github.com/bjornhandersson/tinylm/issues/6)** | **Read pieces of words instead of single characters.** | |
 | **[Chapter 5: Real training](https://github.com/bjornhandersson/tinylm/issues/7)** | **Train a GPT of 10-50 million parameters overnight on the Mac's GPU.** | |
 | **[Chapter 6: Data](https://github.com/bjornhandersson/tinylm/issues/8)** | **Clean all of English Wikipedia and remove its duplicates.** | |
