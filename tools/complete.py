@@ -72,9 +72,21 @@ def mlp_big():
     return mlp(mlp_model.SAVED_BIG, "lessons/ch2/overfit.py")
 
 
+def gpt():
+    # Lesson 3.6's GPT: 4 blocks, reading the last 64 symbols. Imported here, not at the top: lesson 3.6's file
+    # imports this one (for complete()), and only this choice needs PyTorch.
+    from lessons.ch3 import gpt as gpt_model
+
+    if not gpt_model.SAVED.exists():
+        sys.exit("No trained model in gpt.npz yet: run  uv run lessons/ch3/gpt.py  first (about 10 minutes).")
+    itos, stoi = load_vocab()
+    t = gpt_model.as_tensors(mlp_model.load(gpt_model.SAVED), "cpu")
+    return itos, stoi, lambda ids: gpt_model.next_probs(t, ids)
+
+
 # Each model: () -> (itos, stoi, next_probs). Later chapters add theirs here.
 MODELS = {"uniform": uniform, "frequencies": frequencies, "bigram": bigram, "bigram-clean": bigram_clean,
-          "bigram-nn": bigram_nn, "mlp": mlp, "mlp-big": mlp_big}
+          "bigram-nn": bigram_nn, "mlp": mlp, "mlp-big": mlp_big, "gpt": gpt}
 
 
 def with_temperature(p, temperature):
